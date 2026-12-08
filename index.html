@@ -939,7 +939,7 @@ function rAlacak(){main.dataset.v='alacak';
  main.innerHTML=`<div class="vh"><h1>Alacaklar</h1></div>
  <section class="total-card${top?' neg':''}" style="margin-top:0"><span>Toplam alacak</span><b>${tl(top)}</b><small>${ls.length} müşteriden alınacak para</small></section>
  <div class="list">${ls.length?ls.map(({a,js,t})=>{const eski=gunFark(js[0].tarih,today());
-  const txt=`Merhaba ${a.musteri||''}, ${plakaNorm(a.plaka)} plakalı aracınızın servis hizmetinden kalan ${tl(t)} tutarında bakiyeniz bulunmaktadır. Uygun olduğunuzda ödemenizi rica ederiz. Teşekkür ederiz.\n${FIRMA.usta} ${FIRMA.tel}\n${FIRMA.ad}`;
+  const txt=`Merhaba ${a.musteri||''}, ${plakaNorm(a.plaka)} plakalı aracınızın servis hizmetinden ${tl(t)} tutarında ödenmemiş borcunuz bulunmaktadır. Uygun olduğunuzda ödemenizi rica ederiz. Teşekkür ederiz.\n${FIRMA.usta} ${FIRMA.tel}\n${FIRMA.ad}`;
   return `<div class="bk"><div class="bk-top">${plate(a.plaka)}<span class="badge b-gecikti">${tl(t)}</span></div>
   <div><b>${esc(a.musteri||'Müşteri yok')}</b> <span class="mute">${esc(a.tel||'')}</span></div>
   <div class="alj">${js.map(j=>`<button class="rowi" data-is="${esc(j.id)}"><span>${trDate(j.tarih)} · ${esc((j.kalemler||[]).map(x=>x.ad).filter(Boolean).join(', ')||'İş')}</span><b>${tl(isKalan(j))}</b><span class="mute">Tutar ${tl(isTop(j))} · ödenen ${tl(num(j.odenen))}</span></button>`).join('')}</div>
