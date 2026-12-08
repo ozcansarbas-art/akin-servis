@@ -103,7 +103,7 @@ main{max-width:1120px;margin:0 auto;padding:16px max(14px,env(safe-area-inset-le
 .veh{display:grid;grid-template-columns:auto 1fr;gap:4px 12px;align-items:center;border-left-color:#141416}
 .veh .vi{grid-column:1/-1;font-size:14px}
 </style>
-<div id="backbar" hidden><a href="#ozet" class="back">← Ana sayfa</a></div>
+<div id="backbar" hidden><a href="#ozet" class="back">← Geri</a></div>
 <main id="main" aria-live="polite"></main>
 
 <style>
@@ -215,7 +215,7 @@ input:focus,select:focus,textarea:focus{outline:2px solid var(--gold);outline-of
 #toast{position:fixed;left:50%;bottom:calc(90px + env(safe-area-inset-bottom));transform:translate(-50%,20px);background:#141416;color:#fff;padding:11px 16px;border-radius:12px;font-weight:600;opacity:0;pointer-events:none;transition:.2s;z-index:80;max-width:90vw;text-align:center}
 #toast.on{opacity:1;transform:translate(-50%,0)}
 </style>
-<div id="sheet" class="sheet" hidden><div class="sheet-bg" data-close></div><div class="sheet-box" role="dialog" aria-modal="true" aria-labelledby="sheetT"><div class="sheet-head"><h2 id="sheetT"></h2><button class="ib" data-close aria-label="Kapat">×</button></div><div id="sheetB"></div></div></div>
+<div id="sheet" class="sheet" hidden><div class="sheet-bg" data-close></div><div class="sheet-box" role="dialog" aria-modal="true" aria-labelledby="sheetT"><div class="sheet-head"><button class="sgeri" data-close type="button" aria-label="Geri">← Geri</button><h2 id="sheetT"></h2><button class="ib" data-close aria-label="Kapat">×</button></div><div id="sheetB"></div></div></div>
 <div id="ask" class="ask" hidden><div><p id="askT"></p><div class="r"><button class="btn" id="askNo">Vazgeç</button><button class="btn primary" id="askOk">Sil</button></div></div></div>
 <div id="login" class="vit" hidden>
  <header class="vt-top"><img src="logo-mark.png" alt="Akın Kardeşler logosu"><div class="vt-nm">AKIN<b>KARDEŞLER</b></div><a class="vb or" href="tel:+905461522828" aria-label="Ara"><svg viewBox="0 0 24 24" class="vic"><path d="M5 3h4l2 5-2.5 1.5a11 11 0 0 0 6 6L16 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 5a2 2 0 0 1 2-2"/></svg><span class="vb2"><small>BATUHAN USTA</small>0546 152 28 28</span></a><button class="vb gh" id="ustaBtn" type="button">Usta Girişi</button></header>
@@ -493,6 +493,14 @@ main{max-width:760px}
 .ustastrip.v{display:none}
 @media(max-width:560px){.ustastrip.v{display:flex;position:sticky;top:0;z-index:4}}
 @media(max-width:560px){.vt-top a.vb.or{display:none}}
+.sheet-head{gap:10px}
+.sheet-head h2{flex:1;font-size:20px}
+.sgeri{display:inline-flex;align-items:center;gap:4px;min-height:44px;padding:0 14px;border-radius:12px;border:1px solid var(--line);background:var(--card);font-weight:800;font-size:16px;cursor:pointer;color:var(--ink);flex:none}
+#backbar{position:fixed;left:max(14px,env(safe-area-inset-left));bottom:calc(16px + env(safe-area-inset-bottom));z-index:25;padding:0;margin:0;max-width:none}
+#backbar .back{min-height:50px;padding:0 20px;border-radius:99px;background:#141416;color:#fff;border:2px solid rgba(255,255,255,.12);box-shadow:0 6px 18px rgba(0,0,0,.35);font-size:16px}
+#backbar .back:hover{background:#222}
+main{padding-bottom:90px}
+#toast{bottom:calc(84px + env(safe-area-inset-bottom))}
 </style>
 <script>
 {
@@ -718,8 +726,10 @@ function render(){VIEWS[cur]();
  }
 
 /* ---------- alt pencere ---------- */
-function openSheet(t,html,full){$('.sheet-box').classList.toggle('full',!!full);$('#sheetT').textContent=t;$('#sheetB').innerHTML=html;$('#sheet').hidden=false;document.body.style.overflow='hidden';$('.sheet-box').scrollTop=0}
-function closeSheet(){$('#sheet').hidden=true;$('#sheetB').innerHTML='';document.body.style.overflow=''}
+let sheetHook=null,sheetPushed=false,closing=false,ignorePop=false;
+function openSheet(t,html,full){if(sheetHook&&!$('#sheet').hidden){const h=sheetHook;sheetHook=null;try{h()}catch(e){}}sheetHook=null;if($('#sheet').hidden&&!sheetPushed){try{history.pushState({sheet:1},'');sheetPushed=true}catch(e){}}$('.sheet-box').classList.toggle('full',!!full);$('#sheetT').textContent=t;$('#sheetB').innerHTML=html;$('#sheet').hidden=false;document.body.style.overflow='hidden';$('.sheet-box').scrollTop=0}
+function closeSheet(fromPop){if(closing)return;closing=true;const h=sheetHook;sheetHook=null;if(h){try{h()}catch(e){}}$('#sheet').hidden=true;$('#sheetB').innerHTML='';document.body.style.overflow='';if(sheetPushed){sheetPushed=false;if(!fromPop){ignorePop=true;history.back()}}closing=false}
+addEventListener('popstate',()=>{if(ignorePop){ignorePop=false;return}if(!$('#sheet').hidden){sheetPushed=false;closeSheet(true)}});
 function ask(msg,ok){return new Promise(res=>{$('#askT').textContent=msg;$('#askOk').textContent=ok||'Sil';$('#ask').hidden=false;
  const done=v=>{$('#ask').hidden=true;$('#askOk').onclick=$('#askNo').onclick=null;res(v)};$('#askOk').onclick=()=>done(true);$('#askNo').onclick=()=>done(false)})}
 let tt;function toast(m){const t=$('#toast');t.textContent=m;t.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>t.classList.remove('on'),2600)}
@@ -781,8 +791,10 @@ function isForm(j0,aracId){
   else if(b.dataset.rm){const [l,i]=b.dataset.rm.split(':');j[l].splice(+i,1);tbl(l)}
   else if(b.dataset.h){const h=S.ayar.hizli[b.dataset.h];const bos=j.kalemler.findIndex(x=>!String(x.ad).trim()&&!num(x.tutar));if(bos>=0)j.kalemler[bos]={ad:h.ad,tutar:h.fiyat};else j.kalemler.push({ad:h.ad,tutar:h.fiyat});tbl('kalemler');if(h.yag){yagAc();if(!f.y_yagF.value)f.y_yagF.value='Değişti'}}
   else if(b.dataset.k==='tam'){f.odenen.value=sum(j.kalemler,x=>num(x.tutar));tot()}
-  else if(b.dataset.k==='sil'){if(await ask('Bu iş emri silinsin mi?')){del('isler',j.id);closeSheet();toast('İş emri silindi')}}});
- f.addEventListener('submit',e=>{e.preventDefault();const fd=new FormData(f),pl=plakaNorm(fd.get('plaka'));if(!pl){toast('Plaka girin');return}
+  else if(b.dataset.k==='sil'){if(await ask('Bu iş emri silinsin mi?')){dirty=false;del('isler',j.id);closeSheet();toast('İş emri silindi')}}});
+ let dirty=false,auto=false;f.addEventListener('input',()=>dirty=true);f.addEventListener('change',()=>dirty=true);f.addEventListener('click',e=>{if(e.target.closest('[data-add],[data-rm],[data-h],[data-d],[data-k=tam]'))dirty=true});
+ sheetHook=()=>{if(dirty){auto=true;f.dispatchEvent(new Event('submit',{cancelable:true}))}};
+ f.addEventListener('submit',e=>{e.preventDefault();const fd=new FormData(f),pl=plakaNorm(fd.get('plaka'));if(!pl){toast(auto?'Plaka girilmediği için kaydedilmedi':'Plaka girin');auto=false;return}
   const ex=S.araclar.find(x=>plakaKey(x.plaka)===plakaKey(pl));const v=ex?{...ex}:{id:uid(),plaka:pl,eklendi:today()};
   v.plaka=pl;v.musteri=String(fd.get('musteri')).trim();v.tel=String(fd.get('tel')).trim();v.marka=String(fd.get('marka')).trim();
   const km=num(fd.get('km'));if(km&&(!num(v.km)||km>num(v.km)))v.km=km;
@@ -791,7 +803,7 @@ function isForm(j0,aracId){
   j.kalemler=temiz('kalemler');j.giderler=temiz('giderler');
   {const g=k=>String(fd.get('y_'+k)||'').trim();const y={tarih:g('tarih')||j.tarih,km:g('km'),sonraki:g('sonraki')};YKART.forEach(([k])=>y[k]=g(k));
    y.sonrakiKm=num(y.sonraki)||'';y.yapildi=!!(y.sonraki||YKART.some(([k])=>y[k])||(j.yag&&j.yag.yapildi&&y.km));y.yagAdi=j.yag.yagAdi||'';y.filtre=Object.fromEntries(YKART.map(([k])=>[k,!!y[k]]));j.yag=y}
-  if(!ex||JSON.stringify(ex)!==JSON.stringify(v))put('araclar',v);put('isler',j);closeSheet();toast(yeni?'İş emri kaydedildi':'Kaydedildi')})}
+  if(!ex||JSON.stringify(ex)!==JSON.stringify(v))put('araclar',v);put('isler',j);dirty=false;const ot=auto;auto=false;closeSheet();toast(ot?'Otomatik kaydedildi':(yeni?'İş emri kaydedildi':'Kaydedildi'))})}
 
 function aracForm(a0){const yeni=!a0,a=a0?clone(a0):{id:uid(),eklendi:today()};
  openSheet(yeni?'Yeni araç':'Aracı düzenle',`<form class="form" id="fAr" autocomplete="off"><fieldset><legend>Araç</legend>
@@ -799,10 +811,11 @@ function aracForm(a0){const yeni=!a0,a=a0?clone(a0):{id:uid(),eklendi:today()};
  <div class="g2"><label>Marka / model<input name="marka" value="${esc(a.marka||'')}"></label><label>Km<input name="km" inputmode="numeric" value="${esc(a.km||'')}"></label></div></fieldset>
  <fieldset><legend>Müşteri</legend><div class="g2"><label>Ad soyad<input name="musteri" value="${esc(a.musteri||'')}"></label><label>Telefon<input name="tel" type="tel" inputmode="tel" value="${esc(a.tel||'')}"></label></div></fieldset>
  <label>Not<textarea name="not" rows="2">${esc(a.not||'')}</textarea></label><div class="actions"><button class="btn primary">Kaydet</button></div></form>`);
- $('#fAr').addEventListener('submit',e=>{e.preventDefault();const fd=new FormData(e.target),pl=plakaNorm(fd.get('plaka'));
+ {const fa=$('#fAr');fa.addEventListener('input',()=>fa.dataset.dirty='1');sheetHook=()=>{if(fa.dataset.dirty){fa.dispatchEvent(new Event('submit',{cancelable:true}))}}}
+ $('#fAr').addEventListener('submit',e=>{e.preventDefault();e.target.dataset.dirty='';const fd=new FormData(e.target),pl=plakaNorm(fd.get('plaka'));if(!pl){toast('Plaka girilmediği için kaydedilmedi');return}
   if(S.araclar.some(x=>x.id!==a.id&&plakaKey(x.plaka)===plakaKey(pl))){toast('Bu plaka zaten kayıtlı');return}
   Object.assign(a,{plaka:pl,marka:String(fd.get('marka')).trim(),km:num(fd.get('km'))||'',musteri:String(fd.get('musteri')).trim(),tel:String(fd.get('tel')).trim(),not:String(fd.get('not')).trim()});
-  put('araclar',a);aracDetay(a.id);toast('Araç kaydedildi')})}
+  put('araclar',a);if(!$('#sheet').hidden&&$('#fAr'))aracDetay(a.id);toast('Araç kaydedildi')})}
 
 function aracDetay(id){const a=arac(id);if(!a)return closeSheet();
  const js=S.isler.filter(j=>j.aracId===id).sort((x,y)=>(y.tarih+y.id).localeCompare(x.tarih+x.id));
@@ -822,9 +835,10 @@ function giderForm(g0){const yeni=!g0,g=g0?clone(g0):{id:uid(),tarih:today(),tur
  <div class="actions">${yeni?'':'<button type="button" class="btn danger" data-k="sil">Sil</button>'}<button class="btn primary">Kaydet</button></div></form>`);
  const f=$('#fG');
  f.addEventListener('click',async e=>{const b=e.target.closest('button');if(!b)return;
-  if(b.dataset.k==='sil'&&await ask('Bu parça gideri silinsin mi?')){del('giderler',g.id);closeSheet();toast('Silindi')}});
- f.addEventListener('submit',e=>{e.preventDefault();const fd=new FormData(f);g.tutar=num(fd.get('tutar'));if(!g.tutar){toast('Alış fiyatını girin');return}
-  g.tur='Parça';g.tarih=fd.get('tarih')||today();g.aciklama=String(fd.get('aciklama')).trim();put('giderler',g);closeSheet();toast('Parça gideri kaydedildi')})}
+  if(b.dataset.k==='sil'&&await ask('Bu parça gideri silinsin mi?')){dirty=false;del('giderler',g.id);closeSheet();toast('Silindi')}});
+ let dirty=false,auto=false;f.addEventListener('input',()=>dirty=true);sheetHook=()=>{if(dirty){auto=true;f.dispatchEvent(new Event('submit',{cancelable:true}))}};
+ f.addEventListener('submit',e=>{e.preventDefault();const fd=new FormData(f);g.tutar=num(fd.get('tutar'));if(!g.tutar){toast(auto?'Fiyat girilmediği için kaydedilmedi':'Alış fiyatını girin');auto=false;return}
+  g.tur='Parça';g.tarih=fd.get('tarih')||today();g.aciklama=String(fd.get('aciklama')).trim();put('giderler',g);dirty=false;const ot=auto;auto=false;closeSheet();toast(ot?'Otomatik kaydedildi':'Parça gideri kaydedildi')})}
 
 /* ---------- yedek ---------- */
 function yedek(){const blob=new Blob([JSON.stringify({araclar:S.araclar,isler:S.isler,giderler:S.giderler,ayar:S.ayar,surum:1,tarih:today()})],{type:'application/json'});
