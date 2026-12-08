@@ -50,9 +50,11 @@ svg{fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-lin
 <header class="top">
   <img src="logo-mark.png" alt="Akın Kardeşler logosu" class="logo">
   <div class="brand"><b>AKIN <i>KARDEŞLER</i></b><span>OTO SERVİS</span></div>
+  <a class="usta" href="tel:+905461522828" aria-label="Batuhan Usta'yı ara"><i><svg viewBox="0 0 24 24"><path d="M5 3h4l2 5-2.5 1.5a11 11 0 0 0 6 6L16 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 5a2 2 0 0 1 2-2"/></svg></i><span><small>BATUHAN USTA</small><b>0546 152 28 28</b></span></a>
   <span id="sync" class="sync">…</span>
   <a class="ib" href="#ayarlar" aria-label="Ayarlar"><svg viewBox="0 0 24 24"><path d="M12.2 2h-.4a2 2 0 0 0-2 2v.2a2 2 0 0 1-1 1.7l-.4.3a2 2 0 0 1-2 0l-.2-.1a2 2 0 0 0-2.7.7l-.2.4a2 2 0 0 0 .7 2.7l.2.1a2 2 0 0 1 1 1.7v.5a2 2 0 0 1-1 1.8l-.2.1a2 2 0 0 0-.7 2.7l.2.4a2 2 0 0 0 2.7.7l.2-.1a2 2 0 0 1 2 0l.4.3a2 2 0 0 1 1 1.7v.2a2 2 0 0 0 2 2h.4a2 2 0 0 0 2-2v-.2a2 2 0 0 1 1-1.7l.4-.3a2 2 0 0 1 2 0l.2.1a2 2 0 0 0 2.7-.7l.2-.4a2 2 0 0 0-.7-2.7l-.2-.1a2 2 0 0 1-1-1.8v-.5a2 2 0 0 1 1-1.7l.2-.1a2 2 0 0 0 .7-2.7l-.2-.4a2 2 0 0 0-2.7-.7l-.2.1a2 2 0 0 1-2 0l-.4-.3a2 2 0 0 1-1-1.7V4a2 2 0 0 0-2-2z"/><circle cx="12" cy="12" r="3"/></svg></a>
 </header>
+<a class="ustastrip" href="tel:+905461522828"><i><svg viewBox="0 0 24 24"><path d="M5 3h4l2 5-2.5 1.5a11 11 0 0 0 6 6L16 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 5a2 2 0 0 1 2-2"/></svg></i><small>BATUHAN USTA</small><b>0546 152 28 28</b></a>
 
 </div>
 
@@ -216,7 +218,8 @@ input:focus,select:focus,textarea:focus{outline:2px solid var(--gold);outline-of
 <div id="sheet" class="sheet" hidden><div class="sheet-bg" data-close></div><div class="sheet-box" role="dialog" aria-modal="true" aria-labelledby="sheetT"><div class="sheet-head"><h2 id="sheetT"></h2><button class="ib" data-close aria-label="Kapat">×</button></div><div id="sheetB"></div></div></div>
 <div id="ask" class="ask" hidden><div><p id="askT"></p><div class="r"><button class="btn" id="askNo">Vazgeç</button><button class="btn primary" id="askOk">Sil</button></div></div></div>
 <div id="login" class="vit" hidden>
- <header class="vt-top"><img src="logo-mark.png" alt="Akın Kardeşler logosu"><div class="vt-nm">AKIN<b>KARDEŞLER</b></div><a class="vb or" href="tel:+905461522828" aria-label="Ara"><svg viewBox="0 0 24 24" class="vic"><path d="M5 3h4l2 5-2.5 1.5a11 11 0 0 0 6 6L16 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 5a2 2 0 0 1 2-2"/></svg><span>0546 152 28 28</span></a><button class="vb gh" id="ustaBtn" type="button">Usta Girişi</button></header>
+ <header class="vt-top"><img src="logo-mark.png" alt="Akın Kardeşler logosu"><div class="vt-nm">AKIN<b>KARDEŞLER</b></div><a class="vb or" href="tel:+905461522828" aria-label="Ara"><svg viewBox="0 0 24 24" class="vic"><path d="M5 3h4l2 5-2.5 1.5a11 11 0 0 0 6 6L16 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 5a2 2 0 0 1 2-2"/></svg><span class="vb2"><small>BATUHAN USTA</small>0546 152 28 28</span></a><button class="vb gh" id="ustaBtn" type="button">Usta Girişi</button></header>
+ <a class="ustastrip v" href="tel:+905461522828"><i><svg viewBox="0 0 24 24"><path d="M5 3h4l2 5-2.5 1.5a11 11 0 0 0 6 6L16 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 5a2 2 0 0 1 2-2"/></svg></i><small>BATUHAN USTA</small><b>0546 152 28 28</b></a>
  <div class="vt-body">
   <aside class="vt-side" aria-hidden="true"><div class="vcol" id="vL"></div></aside>
   <div class="vt-main">
@@ -468,6 +471,28 @@ main{max-width:760px}
 @media(max-width:380px){.brand b{font-size:18px}.brand{padding-left:10px}.top{gap:10px}}
 @media(max-width:430px){.vt-top #ustaBtn{font-size:0;padding:0 12px}.vt-top #ustaBtn::after{content:"Giriş";font-size:14.5px}}
 .logo,.vt-top img{object-fit:contain}
+.brand{margin-right:0}
+.usta{margin-left:auto;display:flex;align-items:center;gap:12px;padding:4px 18px 4px 18px;border-left:1px solid rgba(255,255,255,.14);border-right:1px solid rgba(255,255,255,.14);color:#fff;text-decoration:none;flex:none}
+.usta i{width:42px;height:42px;border-radius:50%;background:var(--red);display:grid;place-items:center;box-shadow:0 0 0 4px rgba(211,32,42,.18);flex:none}
+.usta i svg{width:20px;height:20px;stroke:#fff}
+.usta span{display:grid;line-height:1.1}
+.usta small{color:var(--gold);font-weight:800;font-size:11.5px;letter-spacing:.16em}
+.usta b{font-size:clamp(17px,1.8vw,21px);font-weight:800;letter-spacing:.02em;white-space:nowrap}
+.usta:hover b{color:#ffd7d9}
+.ustastrip{display:none}
+@media(max-width:820px){.usta{display:none}
+.ustastrip{display:flex;align-items:center;justify-content:center;gap:10px;background:#18181b;border-bottom:1px solid #2a2a2e;padding:8px 14px;color:#fff;text-decoration:none}
+.ustastrip i{width:28px;height:28px;border-radius:50%;background:var(--red,#d3202a);display:grid;place-items:center;flex:none}
+.ustastrip i svg{width:15px;height:15px;fill:none;stroke:#fff;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.ustastrip small{color:#c9a24a;font-weight:800;font-size:11.5px;letter-spacing:.14em}
+.ustastrip b{font-size:17px;font-weight:800;letter-spacing:.02em;white-space:nowrap}}
+.sync{margin-left:0}
+@media(max-width:820px){.sync{margin-left:auto}}
+.vb2{display:grid;line-height:1.1;text-align:start}.vb2 small{font-size:10.5px;letter-spacing:.14em;opacity:.9}
+@media(max-width:560px){.vt-top .vb.or .vb2{display:none}}
+.ustastrip.v{display:none}
+@media(max-width:560px){.ustastrip.v{display:flex;position:sticky;top:0;z-index:4}}
+@media(max-width:560px){.vt-top a.vb.or{display:none}}
 </style>
 <script>
 {
