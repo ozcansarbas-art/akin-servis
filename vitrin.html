@@ -751,7 +751,7 @@ function render(){VIEWS[cur]();
 /* ---------- alt pencere ---------- */
 let sheetHook=null,sheetPushed=false,closing=false,ignorePop=false;
 function openSheet(t,html,full){if(sheetHook&&!$('#sheet').hidden){const h=sheetHook;sheetHook=null;try{h()}catch(e){}}sheetHook=null;if($('#sheet').hidden&&!sheetPushed){try{history.pushState({sheet:1},'');sheetPushed=true}catch(e){}}$('.sheet-box').classList.toggle('full',!!full);$('#sheetT').textContent=t;$('#sheetB').innerHTML=html;$('#sheet').hidden=false;document.body.style.overflow='hidden';$('.sheet-box').scrollTop=0}
-function closeSheet(fromPop){if(closing)return;closing=true;const h=sheetHook;sheetHook=null;if(h){try{h()}catch(e){}}$('#sheet').hidden=true;$('#sheetB').innerHTML='';document.body.style.overflow='';if(sheetPushed){sheetPushed=false;if(!fromPop){ignorePop=true;history.back()}}closing=false}
+function closeSheet(fromPop){if(closing)return;closing=true;const h=sheetHook;sheetHook=null;if(h){try{h()}catch(e){}}$('#sheet').hidden=true;$('#sheetB').innerHTML='';document.body.style.overflow='';if(sheetPushed){sheetPushed=false;if(!fromPop){ignorePop=true;history.back()}}closing=false;if(window.__yeniSurum)setTimeout(yeniSurumYukle,800)}
 addEventListener('popstate',()=>{if(ignorePop){ignorePop=false;return}if(!$('#sheet').hidden){sheetPushed=false;closeSheet(true)}});
 function ask(msg,ok){return new Promise(res=>{$('#askT').textContent=msg;$('#askOk').textContent=ok||'Sil';$('#ask').hidden=false;
  const done=v=>{$('#ask').hidden=true;$('#askOk').onclick=$('#askNo').onclick=null;res(v)};$('#askOk').onclick=()=>done(true);$('#askNo').onclick=()=>done(false)})}
@@ -972,7 +972,20 @@ $('#ustaX').onclick=()=>$('#ustaPanel').hidden=true;
 if(VITRIN){document.body.classList.add('vitrinmode');$('#login').hidden=false}
 else if(FIREBASE_CONFIG)initFb();
 else{if(!loadLocal()){seed();saveLocal()}setSync('Bu cihazda','')}
-try{if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{})}catch(e){}
+try{if('serviceWorker' in navigator&&location.protocol==='https:'){
+ const hadCtl=!!navigator.serviceWorker.controller;
+ navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(reg=>{
+  const chk=()=>{reg.update().catch(()=>{})};
+  document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')chk()});
+  window.addEventListener('focus',chk);window.addEventListener('online',chk);
+  setInterval(chk,2*60*1000);
+ }).catch(()=>{});
+ navigator.serviceWorker.addEventListener('controllerchange',()=>{if(!hadCtl)return;window.__yeniSurum=true;yeniSurumYukle()});
+}}catch(e){}
+function yeniSurumYukle(){if(!window.__yeniSurum||window.__yukleniyor)return;
+ const ae=document.activeElement;const yaziyor=ae&&/INPUT|TEXTAREA|SELECT/.test(ae.tagName);
+ if(!$('#sheet').hidden||yaziyor){setTimeout(yeniSurumYukle,4000);return}
+ window.__yukleniyor=true;toast('Yeni özellikler yüklendi');setTimeout(()=>location.reload(),1200)}
 addEventListener('hashchange',route);route();
 }
 </script>
