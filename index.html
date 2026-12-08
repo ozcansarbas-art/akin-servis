@@ -248,6 +248,7 @@ input:focus,select:focus,textarea:focus{outline:2px solid var(--gold);outline-of
  <div class="vt-login" id="ustaPanel" hidden><form id="fLogin" class="login-box"><button type="button" class="ib" id="ustaX" aria-label="Kapat" style="justify-self:end;color:var(--ink)">×</button><img src="logo-mark.png" alt=""><h2>Usta girişi</h2><p class="mute small" style="margin:0">Telefonda ve bilgisayarda aynı hesapla girin.</p><label>E-posta<input name="e" type="email" autocomplete="username" required></label><label>Şifre<input name="p" type="password" autocomplete="current-password" required></label><p id="lErr" class="err"></p><button class="btn primary wide">Giriş</button></form></div>
 </div>
 <div class="ad-side l" id="adL" aria-hidden="true"><div class="vcol" id="aL"></div></div><div class="ad-side r" id="adR" aria-hidden="true"><div class="vcol rev" id="aR"></div></div>
+<div id="fotoLb" class="flb" hidden onclick="this.hidden=true"><img alt="Büyük fotoğraf"><span>Kapatmak için dokunun</span></div>
 <div id="toast" role="status"></div>
 
 <style>
@@ -501,6 +502,25 @@ main{max-width:760px}
 #backbar .back:hover{background:#222}
 main{padding-bottom:90px}
 #toast{bottom:calc(84px + env(safe-area-inset-bottom))}
+.odl{display:grid;border:1px solid var(--line);border-radius:10px;overflow:hidden}
+.odr{display:grid;grid-template-columns:auto 1fr auto 40px;gap:10px;align-items:center;padding:6px 6px 6px 12px;border-top:1px solid var(--line);font-size:15px}.odr:first-child{border-top:0}
+.odr b{white-space:nowrap}
+.odadd{display:grid;grid-template-columns:minmax(0,1fr) 110px auto;gap:6px}
+@media(max-width:420px){.odadd{grid-template-columns:1fr 1fr}.odadd .btn{grid-column:1/-1}}
+.fgrp{display:grid;gap:6px}
+.fgrp>b{font-size:14px;color:var(--mute)}
+.fthumbs{display:flex;flex-wrap:wrap;gap:8px}.fthumbs:empty{display:none}
+.fth{position:relative;width:84px;height:84px;border-radius:10px;overflow:hidden;border:1px solid var(--line)}
+.fth img{width:100%;height:100%;object-fit:cover;cursor:zoom-in;display:block}
+.fx{position:absolute;top:3px;right:3px;width:26px;height:26px;border-radius:50%;border:0;background:rgba(0,0,0,.65);color:#fff;font-size:17px;line-height:1;cursor:pointer}
+.fbtn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:48px;padding:0 16px;border-radius:12px;border:2px dashed var(--line);background:var(--soft);font-weight:800;color:var(--ink);cursor:pointer;font-size:15.5px}
+.fbtn svg{width:22px;height:22px}
+.flb{position:fixed;inset:0;z-index:90;background:rgba(0,0,0,.92);display:grid;place-items:center;padding:16px;gap:10px;align-content:center}
+.flb[hidden]{display:none}.flb img{max-width:100%;max-height:84vh;border-radius:10px}.flb span{color:#ccc;font-size:14px;text-align:center}
+.g3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+@media(max-width:560px){.g3{grid-template-columns:1fr}}
+.alj{display:grid;border:1px solid var(--line);border-radius:10px;padding:0 10px}
+.btn svg,.vb svg{flex:none}
 </style>
 <script>
 {
@@ -628,7 +648,7 @@ function rGunluk(){main.dataset.v='gunluk';
  main.innerHTML=`<div class="vh"><h1>Günlük liste</h1></div>${gunler.length?gunler.map(d=>gunKutu(d,g[d].sort((x,y)=>y.id.localeCompare(x.id)))).join(''):empty('Henüz işlem yok','Yeni iş emri açınca burada günlere göre listelenir.')}`}
 
 function rOzet(){main.dataset.v='ozet';
- const k=topKar(),acik=S.isler.filter(j=>j.durum!=='teslim').length,bk=bakimlar().filter(x=>x.durum!=='ileride').length;
+ const k=topKar(),acik=S.isler.filter(j=>j.durum!=='teslim').length,bk=bakimlar().filter(x=>x.durum!=='ileride').length+belgeler().filter(x=>x.durum!=='ileride').length,alc=sum(S.isler,isKalan);
  main.innerHTML=`${S.demo?`<div class="demo"><span>Uygulama <b>örnek kayıtlarla</b> açıldı.</span><button class="btn" data-act="demoSil">Temizle ve başla</button></div>`:''}
  <div class="adstrip"><div class="vt-tr">${[...ISLER,...ISLER].map(im).join('')}</div></div>
  <section class="total-card${k<0?' neg':''}"><span>Toplam kazanç</span><b>${tl(k)}</b><small>Bütün işlerden, parça fiyatları düşüldükten sonra kalan</small></section>
@@ -636,9 +656,10 @@ function rOzet(){main.dataset.v='ozet';
  <div class="menu">
   <a href="#isler" data-seg="isF:hepsi"><svg viewBox="0 0 24 24"><path d="M9 4h6v3H9zM6 6h3M15 6h3v15H6V6"/><path d="M9 12h6M9 16h4"/></svg><b>İş Emirleri</b><small>${acik} açık iş</small></a>
   <a href="#araclar"><svg viewBox="0 0 24 24"><path d="M5 17h14v-5l-2-5H7l-2 5zM5 12h14"/><circle cx="8" cy="17" r="2"/><circle cx="16" cy="17" r="2"/></svg><b>Araçlar</b><small>${S.araclar.length} araç</small></a>
-  <a href="#bakim" class="${bk?'hot':''}"><svg viewBox="0 0 24 24"><path d="M12 3s6 6.5 6 11a6 6 0 0 1-12 0c0-4.5 6-11 6-11z"/></svg><b>Bakım</b><small>${bk?bk+' araç bakım zamanı':'Bakımı gelen yok'}</small></a>
+  <a href="#bakim" class="${bk?'hot':''}"><svg viewBox="0 0 24 24"><path d="M12 3s6 6.5 6 11a6 6 0 0 1-12 0c0-4.5 6-11 6-11z"/></svg><b>Bakım</b><small>${bk?bk+' hatırlatma var':'Yaklaşan yok'}</small></a>
   <a href="#kasa"><svg viewBox="0 0 24 24"><rect x="3" y="6" width="18" height="13" rx="2"/><path d="M16 13h2M3 10h18"/></svg><b>Giderler</b><small>Parça alımları</small></a>
-  <a href="#gunluk" class="wide"><svg viewBox="0 0 24 24"><rect x="4" y="5" width="16" height="16" rx="2"/><path d="M8 3v4M16 3v4M4 10h16M8 14h8M8 17h5"/></svg><b>Günlük Liste</b><small>Her gün yapılan işler ve kârları</small></a>
+  <a href="#alacak" class="${alc?'hot':''}"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M14.5 9.5c-.5-1-1.5-1.5-2.5-1.5-1.7 0-2.8.9-2.8 2s1 1.7 2.8 2 2.8.9 2.8 2-1.1 2-2.8 2c-1.1 0-2.1-.5-2.6-1.5M12 6.5V8M12 16v1.5"/></svg><b>Alacaklar</b><small>${alc?tl(alc)+' alınacak':'Alacak yok'}</small></a>
+  <a href="#gunluk"><svg viewBox="0 0 24 24"><rect x="4" y="5" width="16" height="16" rx="2"/><path d="M8 3v4M16 3v4M4 10h16M8 14h8M8 17h5"/></svg><b>Günlük Liste</b><small>Her gün yapılan işler ve kârları</small></a>
  </div>
  <h2 class="sec">Bugün yapılan işlemler</h2>
  ${(()=>{const js=S.isler.filter(j=>j.tarih===today()).sort((x,y)=>y.id.localeCompare(x.id));return js.length?gunKutu(today(),js):'<p class="empty" style="padding:22px">Bugün henüz işlem yok.</p>'})()}`}
@@ -680,11 +701,13 @@ function bkKart(x){const {a,j,due,kg,sk,durum}=x;
  <div class="bk-act">${a.tel?`<a class="btn wa" href="${esc(waLink(a.tel,txt))}" target="_blank" rel="noopener" data-hatir="${esc(a.id)}">${IC.wa}Hatırlat</a><a class="btn" href="tel:${esc(waNum(a.tel).replace(/^90/,'0'))}">${IC.tel}${esc(a.tel)}</a>`:`<button class="btn" data-arac="${esc(a.id)}">Telefon ekle</button>`}</div></div>`}
 
 function rBakim(){
- shell('bakim',`<div class="vh"><h1>Bakım takvimi</h1></div><div class="tools">${seg('bkSeg','bkF',[['gelen','Zamanı gelenler'],['hepsi','Tümü']])}</div><p class="mute small" id="bkNot" style="margin:-4px 0 12px"></p><div id="bkList" class="list"></div>`);
+ shell('bakim',`<div class="vh"><h1>Bakım takvimi</h1></div><div class="tools">${seg('bkSeg','bkF',[['gelen','Zamanı gelenler'],['hepsi','Tümü']])}</div><h2 class="sec" style="margin-top:6px">Yağ bakımı</h2><p class="mute small" id="bkNot" style="margin:-4px 0 12px"></p><div id="bkList" class="list"></div><h2 class="sec">Muayene · Sigorta · Kasko</h2><p class="mute small" style="margin:-4px 0 12px">Araç kartında tarihleri girilen araçlar. 30 gün kala “zamanı gelen” sayılır.</p><div id="blList" class="list"></div>`);
  segOn('#bkSeg','bkF:'+F.bkF);
  const all=bakimlar(),ls=F.bkF==='gelen'?all.filter(x=>x.durum!=='ileride'):all;
  $('#bkNot').textContent=`Yağ değişimi her ${S.ayar.yagAy} ayda ya da ${nf.format(S.ayar.yagKm)} km'de bir hesaplanır (Ayarlar'dan değişir). Önümüzdeki 30 gün içindekiler “zamanı gelen” sayılır.`;
- $('#bkList').innerHTML=ls.length?ls.map(bkKart).join(''):empty(F.bkF==='gelen'?'Zamanı gelen bakım yok':'Kayıtlı yağ değişimi yok','İş emrinde “Yağ değişimi yapıldı” işaretlenen araçlar burada görünür.')}
+ $('#bkList').innerHTML=ls.length?ls.map(bkKart).join(''):empty(F.bkF==='gelen'?'Zamanı gelen bakım yok':'Kayıtlı yağ değişimi yok','İş emrindeki yağ bakım kartı doldurulan araçlar burada görünür.');
+ const bl=belgeler(),bls=F.bkF==='gelen'?bl.filter(x=>x.durum!=='ileride'):bl;
+ $('#blList').innerHTML=bls.length?bls.map(blKart).join(''):empty(F.bkF==='gelen'?'Yaklaşan belge yok':'Belge tarihi girilmemiş','Araçlar → araç → Düzenle’den muayene, sigorta ve kasko tarihleri eklenebilir.')}
 
 function rKasa(){
  shell('kasa',`<div class="vh"><h1>Giderler</h1><button class="btn primary" data-act="yeniGider">+ Gider ekle</button></div>
@@ -716,7 +739,7 @@ function ayarDurum(){
  $('#ayCikis').innerHTML=fb?'<button class="btn" data-act="cikis">Çıkış yap</button>':'';
  $('#ayVitrin').innerHTML=`<b>Müşteri vitrin sayfası:</b> <a href="vitrin.html" target="_blank" rel="noopener">${esc(new URL('vitrin.html',location.href).href)}</a>`}
 
-const VIEWS={gunluk:rGunluk,ozet:rOzet,isler:rIsler,araclar:rAraclar,bakim:rBakim,kasa:rKasa,ayarlar:rAyarlar};
+const VIEWS={alacak:rAlacak,gunluk:rGunluk,ozet:rOzet,isler:rIsler,araclar:rAraclar,bakim:rBakim,kasa:rKasa,ayarlar:rAyarlar};
 let cur='ozet';
 function route(){const h=location.hash.slice(1);cur=VIEWS[h]?h:'ozet';
  $$('nav.tabs a').forEach(a=>a.getAttribute('href')==='#'+cur?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'));
@@ -745,6 +768,7 @@ function isForm(j0,aracId){
  (j.kalemler||[]).forEach(k=>{if(num(k.maliyet))j.giderler.push({ad:(k.ad||'Parça')+' (alış)',tutar:num(k.maliyet)})});
  j.kalemler=(j.kalemler||[]).map(k=>({ad:k.ad||'',tutar:k.tutar??''}));
  j.yag=j.yag||{yapildi:false,filtre:{}};j.yag.filtre=j.yag.filtre||{};
+ if(!Array.isArray(j.odemeler))j.odemeler=num(j.odenen)?[{id:uid(),tarih:j.tarih,tutar:num(j.odenen),sekil:j.odeme||'Nakit'}]:[];
  let autoSon=!(j.yag.sonraki||j.yag.sonrakiKm);
  openSheet(yeni?'Yeni iş emri':'İş emri',`<form class="form is" id="fIs" autocomplete="off">
  <section class="blk"><h3>Müşteri ve araç</h3>
@@ -753,6 +777,10 @@ function isForm(j0,aracId){
  <p class="mute small" id="plNot" style="margin:0"></p>
  <div class="g2"><label>Müşteri adı<input name="musteri" value="${esc(a.musteri||'')}"></label><label>Telefon<input name="tel" type="tel" inputmode="tel" value="${esc(a.tel||'')}"></label></div>
  <div class="g2"><label>Marka / model<input name="marka" value="${esc(a.marka||'')}"></label><label>Araç km<input name="km" inputmode="numeric" value="${esc(j.km||'')}" placeholder="${a.km?esc(nf.format(a.km)):''}"></label></div></section>
+ <section class="blk"><h3>Fotoğraflar</h3><p class="mute small" style="margin:-4px 0 0">Araç gelince ve teslimde çekin. Hasar tartışmasını bitirir.</p>
+ <div class="fgrp"><b>Geliş</b><div class="fthumbs" id="fGelis"></div><label class="fbtn"><svg viewBox="0 0 24 24"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg>Geliş fotoğrafı<input type="file" accept="image/*" capture="environment" multiple hidden data-ftur="gelis"></label></div>
+ <div class="fgrp"><b>Teslim / değişen parça</b><div class="fthumbs" id="fTeslim"></div><label class="fbtn"><svg viewBox="0 0 24 24"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg>Teslim fotoğrafı<input type="file" accept="image/*" capture="environment" multiple hidden data-ftur="teslim"></label></div>
+ <button type="button" class="btn" data-k="fpay" id="fPay" hidden>Fotoğrafları müşteriye gönder</button></section>
  <section class="blk"><h3>Yapılan işlemler</h3><div id="tGel"></div>
  <button type="button" class="btn add" data-add="kalemler">+ Satır ekle</button>
  <details class="hz"><summary>Sık yapılan işlerden seç</summary><div class="chips">${S.ayar.hizli.map((h,i)=>`<button type="button" class="chip" data-h="${i}">+ ${esc(h.ad)}<small>${tl(h.fiyat)}</small></button>`).join('')}</div></details></section>
@@ -760,8 +788,9 @@ function isForm(j0,aracId){
  <button type="button" class="btn add" data-add="giderler">+ Satır ekle</button></section>
  <section class="blk kar"><div class="krow"><span>Hizmet bedeli</span><b id="kTop"></b></div><div class="krow big" id="kKarR"><span>Kâr</span><b id="kKar"></b></div></section>
  <section class="blk"><h3>Ödeme ve durum</h3>
- <div class="g2"><label>Müşteriden alınan<input name="odenen" inputmode="decimal" value="${esc(j.odenen||'')}" placeholder="0"></label><label>Ödeme şekli<select name="odeme">${['Nakit','Kart','Havale'].map(o=>`<option${j.odeme===o?' selected':''}>${o}</option>`).join('')}</select></label></div>
- <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap"><p id="fKalan" class="kalan"></p><button type="button" class="btn" data-k="tam">Tamamı ödendi</button></div>
+ <div id="odList"></div>
+ <div class="odadd"><input id="odTutar" inputmode="decimal" placeholder="Alınan tutar ₺" aria-label="Alınan tutar"><select id="odSekil" aria-label="Ödeme şekli">${['Nakit','Kart','Havale'].map(o=>`<option>${o}</option>`).join('')}</select><button type="button" class="btn" data-k="odEkle">+ Ödeme ekle</button></div>
+ <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap"><p id="fKalan" class="kalan"></p><button type="button" class="btn" data-k="tam">Kalanın tamamı ödendi</button></div>
  <label>İşin durumu</label><div class="seg" id="durSeg">${Object.entries(DURUM).map(([k,t])=>`<button type="button" data-d="${k}">${t}</button>`).join('')}</div></section>
  <section class="ycard"><div class="yc-head"><img src="logo-mark.png" alt=""><div><b>AKIN</b><b class="r">KARDEŞLER</b><span>OTO SERVİS</span></div></div>
  <div class="yc-tbl">${[['tarih','Tarih','',j.yag.tarih||j.tarih],['km','Değişim Km.','',j.yag.km||j.km||''],['sonraki','Bir Sonraki Yağ Değişimi','',j.yag.sonraki??(j.yag.sonrakiKm||'')],...YKART.map(([k,t])=>[k,t,k,typeof j.yag[k]==='string'?j.yag[k]:(j.yag.filtre&&j.yag.filtre[k]?'Değişti':'')])].map(([k,t,ic,v])=>`<label class="yr${k==='sonraki'?' hl':''}${ic?' ic':''}">${ic?YICON[ic]:''}<span>${t}</span><i>:</i><input name="y_${k}"${k==='tarih'?' type="date"':''}${k==='km'||k==='sonraki'?' inputmode="numeric"':''} value="${esc(v)}"></label>`).join('')}</div>
@@ -771,7 +800,7 @@ function isForm(j0,aracId){
  const f=$('#fIs');
  const row=(l,i,x)=>`<div class="tr"><input data-l="${l}" data-i="${i}" data-c="ad" value="${esc(x.ad)}" placeholder="${l==='kalemler'?'ör. Ön fren balatası değişimi':'ör. Ön fren balatası'}" aria-label="Ad"><input class="num" data-l="${l}" data-i="${i}" data-c="tutar" inputmode="decimal" value="${x.tutar===''||x.tutar==null?'':esc(x.tutar)}" placeholder="0 ₺" aria-label="Fiyat"><button type="button" class="ib" data-rm="${l}:${i}" aria-label="Satırı sil">×</button></div>`;
  const tbl=l=>{$(l==='kalemler'?'#tGel':'#tGid').innerHTML=`<div class="th"><span>${l==='kalemler'?'İşlem / parça adı':'Parça adı'}</span><span>Fiyat (₺)</span><span></span></div>`+(j[l].length?j[l].map((x,i)=>row(l,i,x)).join(''):'<p class="mute small" style="margin:4px 2px 8px">Henüz satır yok.</p>');tot()};
- const tot=()=>{const g=sum(j.kalemler,x=>num(x.tutar)),d=sum(j.giderler,x=>num(x.tutar)),kr=g-d,od=num(f.odenen.value),k=g-od;
+ const tot=()=>{const g=sum(j.kalemler,x=>num(x.tutar)),d=sum(j.giderler,x=>num(x.tutar)),kr=g-d,od=sum(j.odemeler,x=>num(x.tutar)),k=g-od;
   $('#kTop').textContent=tl(g);$('#kKar').textContent=tl(kr);$('#kKarR').classList.toggle('neg',kr<0);
   const p=$('#fKalan');p.textContent=g?(k>0?tl(k)+' alacak kalır':k<0?tl(-k)+' fazla alındı':'Ödeme tamam'):'';p.className='kalan'+(k<=0?' ok':'')};
  const durR=()=>$$('#durSeg button').forEach(b=>b.classList.toggle('on',b.dataset.d===j.durum));
@@ -781,25 +810,33 @@ function isForm(j0,aracId){
   $('#plNot').textContent=x?'Kayıtlı araç: '+(x.musteri||'')+(x.km?' · son km '+nf.format(x.km):''):f.plaka.value.trim()?'Yeni araç olarak kaydedilecek.':'';
   if(x&&yeni){if(!f.musteri.value)f.musteri.value=x.musteri||'';if(!f.tel.value)f.tel.value=x.tel||'';if(!f.marka.value)f.marka.value=x.marka||'';f.km.placeholder=x.km?nf.format(x.km):''}};
  tbl('kalemler');tbl('giderler');durR();plKontrol();
+ let fotolar=[];const fR=()=>{for(const [t,el] of [['gelis','#fGelis'],['teslim','#fTeslim']]){const ls=fotolar.filter(x=>x.tur===t);$(el).innerHTML=ls.map(x=>`<div class="fth"><img src="${x.data}" alt="${t==='gelis'?'Geliş':'Teslim'} fotoğrafı" data-fbuyut="${esc(x.id)}"><button type="button" class="fx" data-fsil="${esc(x.id)}" aria-label="Fotoğrafı sil">×</button></div>`).join('')}$('#fPay').hidden=!fotolar.length};
+ fotoListe(j.id).then(ls=>{fotolar=ls.sort((a,b)=>a.zaman-b.zaman);fR()}).catch(()=>{});
+ f.addEventListener('change',async e=>{const inp=e.target;if(!inp.dataset.ftur)return;e.stopPropagation();const files=[...inp.files];inp.value='';if(!files.length)return;toast('Fotoğraf ekleniyor…');
+  for(const file of files){try{const data=await kucult(file);const o={id:uid(),isId:j.id,tur:inp.dataset.ftur,data,zaman:Date.now(),tarih:today()};await fotoEkle(o);fotolar.push(o);fR();dirty=true}catch(er){toast('Fotoğraf eklenemedi')}}toast('Fotoğraf eklendi')});
  f.plaka.addEventListener('change',plKontrol);f.plaka.addEventListener('blur',plKontrol);
  f.km.addEventListener('input',()=>{if(!f.y_km.dataset.el)f.y_km.value=f.km.value;sonOto()});f.y_km.addEventListener('input',()=>{f.y_km.dataset.el=1;sonOto()});f.y_sonraki.addEventListener('input',()=>autoSon=!f.y_sonraki.value);f.tarih.addEventListener('change',()=>{if(!f.y_tarih.dataset.el)f.y_tarih.value=f.tarih.value});f.y_tarih.addEventListener('input',()=>f.y_tarih.dataset.el=1);
- f.odenen.addEventListener('input',tot);
+ const odR=()=>{$('#odList').innerHTML=j.odemeler.length?`<div class="odl">${j.odemeler.map((o,i)=>`<div class="odr"><span>${trDate(o.tarih)}</span><span class="mute">${esc(o.sekil)}</span><b>${tl(o.tutar)}</b><button type="button" class="ib" data-odsil="${i}" aria-label="Ödemeyi sil">×</button></div>`).join('')}</div>`:'<p class="mute small" style="margin:0">Henüz ödeme alınmadı.</p>';tot()};odR();
  f.addEventListener('input',e=>{const t=e.target;if(t.dataset.l){j[t.dataset.l][t.dataset.i][t.dataset.c]=t.value;tot()}});
  f.addEventListener('click',async e=>{const b=e.target.closest('button');if(!b)return;
   if(b.dataset.d){j.durum=b.dataset.d;durR()}
   else if(b.dataset.add){const l=b.dataset.add;j[l].push({ad:'',tutar:''});tbl(l);$(l==='kalemler'?'#tGel':'#tGid').lastElementChild.querySelector('input').focus()}
   else if(b.dataset.rm){const [l,i]=b.dataset.rm.split(':');j[l].splice(+i,1);tbl(l)}
   else if(b.dataset.h){const h=S.ayar.hizli[b.dataset.h];const bos=j.kalemler.findIndex(x=>!String(x.ad).trim()&&!num(x.tutar));if(bos>=0)j.kalemler[bos]={ad:h.ad,tutar:h.fiyat};else j.kalemler.push({ad:h.ad,tutar:h.fiyat});tbl('kalemler');if(h.yag){yagAc();if(!f.y_yagF.value)f.y_yagF.value='Değişti'}}
-  else if(b.dataset.k==='tam'){f.odenen.value=sum(j.kalemler,x=>num(x.tutar));tot()}
+  else if(b.dataset.k==='tam'){const k=sum(j.kalemler,x=>num(x.tutar))-sum(j.odemeler,x=>num(x.tutar));if(k>0){j.odemeler.push({id:uid(),tarih:today(),tutar:k,sekil:$('#odSekil').value});odR()}else toast('Kalan borç yok')}
+  else if(b.dataset.k==='odEkle'){const t=num($('#odTutar').value);if(!t){toast('Tutarı yazın');return}j.odemeler.push({id:uid(),tarih:today(),tutar:t,sekil:$('#odSekil').value});$('#odTutar').value='';odR()}
+  else if(b.dataset.odsil){j.odemeler.splice(+b.dataset.odsil,1);odR()}
+  else if(b.dataset.fsil){if(await ask('Bu fotoğraf silinsin mi?')){await fotoSil(b.dataset.fsil);fotolar=fotolar.filter(x=>x.id!==b.dataset.fsil);fR()}}
+  else if(b.dataset.k==='fpay'){fotoPaylas(fotolar,plakaNorm(f.plaka.value))}
   else if(b.dataset.k==='sil'){if(await ask('Bu iş emri silinsin mi?')){dirty=false;del('isler',j.id);closeSheet();toast('İş emri silindi')}}});
- let dirty=false,auto=false;f.addEventListener('input',()=>dirty=true);f.addEventListener('change',()=>dirty=true);f.addEventListener('click',e=>{if(e.target.closest('[data-add],[data-rm],[data-h],[data-d],[data-k=tam]'))dirty=true});
+ let dirty=false,auto=false;f.addEventListener('input',()=>dirty=true);f.addEventListener('change',()=>dirty=true);f.addEventListener('click',e=>{if(e.target.closest('[data-add],[data-rm],[data-h],[data-d],[data-k=tam],[data-k=odEkle],[data-odsil],[data-fsil]'))dirty=true});
  sheetHook=()=>{if(dirty){auto=true;f.dispatchEvent(new Event('submit',{cancelable:true}))}};
  f.addEventListener('submit',e=>{e.preventDefault();const fd=new FormData(f),pl=plakaNorm(fd.get('plaka'));if(!pl){toast(auto?'Plaka girilmediği için kaydedilmedi':'Plaka girin');auto=false;return}
   const ex=S.araclar.find(x=>plakaKey(x.plaka)===plakaKey(pl));const v=ex?{...ex}:{id:uid(),plaka:pl,eklendi:today()};
   v.plaka=pl;v.musteri=String(fd.get('musteri')).trim();v.tel=String(fd.get('tel')).trim();v.marka=String(fd.get('marka')).trim();
   const km=num(fd.get('km'));if(km&&(!num(v.km)||km>num(v.km)))v.km=km;
   const temiz=l=>j[l].filter(x=>String(x.ad).trim()||num(x.tutar)).map(x=>({ad:String(x.ad).trim(),tutar:num(x.tutar)}));
-  j.aracId=v.id;j.tarih=fd.get('tarih')||today();j.km=km||'';j.odenen=num(fd.get('odenen'));j.odeme=fd.get('odeme');j.not=String(fd.get('not')).trim();
+  j.aracId=v.id;j.tarih=fd.get('tarih')||today();j.km=km||'';j.odenen=sum(j.odemeler,x=>num(x.tutar));j.odeme=(j.odemeler[j.odemeler.length-1]||{}).sekil||j.odeme||'Nakit';j.not=String(fd.get('not')).trim();
   j.kalemler=temiz('kalemler');j.giderler=temiz('giderler');
   {const g=k=>String(fd.get('y_'+k)||'').trim();const y={tarih:g('tarih')||j.tarih,km:g('km'),sonraki:g('sonraki')};YKART.forEach(([k])=>y[k]=g(k));
    y.sonrakiKm=num(y.sonraki)||'';y.yapildi=!!(y.sonraki||YKART.some(([k])=>y[k])||(j.yag&&j.yag.yapildi&&y.km));y.yagAdi=j.yag.yagAdi||'';y.filtre=Object.fromEntries(YKART.map(([k])=>[k,!!y[k]]));j.yag=y}
@@ -810,17 +847,19 @@ function aracForm(a0){const yeni=!a0,a=a0?clone(a0):{id:uid(),eklendi:today()};
  <label>Plaka<input name="plaka" required autocapitalize="characters" value="${esc(a.plaka||'')}"></label>
  <div class="g2"><label>Marka / model<input name="marka" value="${esc(a.marka||'')}"></label><label>Km<input name="km" inputmode="numeric" value="${esc(a.km||'')}"></label></div></fieldset>
  <fieldset><legend>Müşteri</legend><div class="g2"><label>Ad soyad<input name="musteri" value="${esc(a.musteri||'')}"></label><label>Telefon<input name="tel" type="tel" inputmode="tel" value="${esc(a.tel||'')}"></label></div></fieldset>
+ <fieldset><legend>Belge bitiş tarihleri</legend><p class="mute small" style="margin:-4px 0 0">Yaklaşınca uygulama hatırlatır, müşteriye WhatsApp mesajı hazırlar.</p>
+ <div class="g3">${BELGE.map(([k,t])=>`<label>${t}<input type="date" name="${k}" value="${esc(a[k]||'')}"></label>`).join('')}</div></fieldset>
  <label>Not<textarea name="not" rows="2">${esc(a.not||'')}</textarea></label><div class="actions"><button class="btn primary">Kaydet</button></div></form>`);
  {const fa=$('#fAr');fa.addEventListener('input',()=>fa.dataset.dirty='1');sheetHook=()=>{if(fa.dataset.dirty){fa.dispatchEvent(new Event('submit',{cancelable:true}))}}}
  $('#fAr').addEventListener('submit',e=>{e.preventDefault();e.target.dataset.dirty='';const fd=new FormData(e.target),pl=plakaNorm(fd.get('plaka'));if(!pl){toast('Plaka girilmediği için kaydedilmedi');return}
   if(S.araclar.some(x=>x.id!==a.id&&plakaKey(x.plaka)===plakaKey(pl))){toast('Bu plaka zaten kayıtlı');return}
-  Object.assign(a,{plaka:pl,marka:String(fd.get('marka')).trim(),km:num(fd.get('km'))||'',musteri:String(fd.get('musteri')).trim(),tel:String(fd.get('tel')).trim(),not:String(fd.get('not')).trim()});
+  Object.assign(a,{plaka:pl,marka:String(fd.get('marka')).trim(),km:num(fd.get('km'))||'',musteri:String(fd.get('musteri')).trim(),tel:String(fd.get('tel')).trim(),not:String(fd.get('not')).trim()});BELGE.forEach(([k])=>a[k]=fd.get(k)||'');
   put('araclar',a);if(!$('#sheet').hidden&&$('#fAr'))aracDetay(a.id);toast('Araç kaydedildi')})}
 
 function aracDetay(id){const a=arac(id);if(!a)return closeSheet();
  const js=S.isler.filter(j=>j.aracId===id).sort((x,y)=>(y.tarih+y.id).localeCompare(x.tarih+x.id));
  openSheet('Araç kartı',`<div class="vd">${plate(a.plaka,true)}<span class="big">${esc(a.musteri||'Müşteri yok')}</span><span class="mute">${esc(a.marka||'Marka yok')} · ${kmf(num(a.km))}${a.tel?' · '+esc(a.tel):''}</span>${a.not?`<span>${esc(a.not)}</span>`:''}
- <span class="mute small">${js.length} iş · toplam ${tl(sum(js,isTop))}${sum(js,isKalan)>0?' · alacak '+tl(sum(js,isKalan)):''}</span></div>
+ <span class="mute small">${js.length} iş · toplam ${tl(sum(js,isTop))}${sum(js,isKalan)>0?' · alacak '+tl(sum(js,isKalan)):''}</span>${BELGE.some(([k])=>a[k])?`<span class="small">${BELGE.filter(([k])=>a[k]).map(([k,t])=>`${t}: <b>${trDate(a[k])}</b>`).join(' · ')}</span>`:'<span class="mute small">Muayene, sigorta ve kasko tarihi girilmedi. “Düzenle”den eklenebilir.</span>'}</div>
  <div class="vd-act"><button class="btn primary" data-k="yeni">+ Yeni iş</button>${a.tel?`<a class="btn" href="tel:${esc(waNum(a.tel).replace(/^90/,'0'))}">${IC.tel}Ara</a><a class="btn wa" href="https://wa.me/${esc(waNum(a.tel))}" target="_blank" rel="noopener">${IC.wa}WhatsApp</a>`:''}<button class="btn" data-k="duz">Düzenle</button><button class="btn danger" data-k="sil">Sil</button></div>
  <h3 style="margin-bottom:10px">Servis geçmişi</h3><div class="list" style="grid-template-columns:1fr">${js.length?js.map(isKart).join(''):empty('Kayıt yok','Bu araca henüz iş açılmadı.')}</div>`);
  $('.vd-act').addEventListener('click',async e=>{const b=e.target.closest('button');if(!b)return;
@@ -867,7 +906,8 @@ function seed(){const gun=n=>{const d=parse(today());d.setDate(d.getDate()-n);re
  S.araclar=A;S.isler=isler;S.giderler=gid.filter(g=>g.tarih<=today());S.demo=true}
 
 /* ---------- genel tıklamalar ---------- */
-document.addEventListener('click',async e=>{const t=e.target.closest('[data-close],[data-act],[data-is],[data-arac],[data-gider],[data-seg],[data-hatir]');if(!t)return;
+document.addEventListener('click',async e=>{const fz=e.target.closest('[data-fbuyut]');if(fz){$('#fotoLb img').src=fz.src;$('#fotoLb').hidden=false;return}const t=e.target.closest('[data-close],[data-act],[data-is],[data-arac],[data-gider],[data-seg],[data-hatir],[data-ohatir]');if(!t)return;
+ if(t.dataset.ohatir){const a=arac(t.dataset.ohatir);if(a)setTimeout(()=>put('araclar',{...a,odemeHatir:today()}),300);return}
  if(t.hasAttribute('data-close'))return closeSheet();
  if(t.dataset.hatir){const a=arac(t.dataset.hatir);if(a)setTimeout(()=>put('araclar',{...a,hatirlatma:today()}),300);return}
  if(t.dataset.seg){const [k,v]=t.dataset.seg.split(':');F[k]=v;return render()}
@@ -881,6 +921,38 @@ document.addEventListener('click',async e=>{const t=e.target.closest('[data-clos
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('#sheet').hidden)closeSheet()});
 
 
+
+/* ---------- belgeler (muayene / sigorta / kasko) ---------- */
+const BELGE=[['muayene','Araç muayenesi'],['sigorta','Trafik sigortası'],['kasko','Kasko']];
+function belgeler(){const out=[];for(const a of S.araclar)for(const [k,t] of BELGE){if(!a[k])continue;const kg=gunFark(today(),a[k]);out.push({a,k,t,tarih:a[k],kg,durum:kg<0?'gecikti':kg<=30?'yakin':'ileride'})}return out.sort((x,y)=>x.tarih.localeCompare(y.tarih))}
+function blKart(x){const {a,t,tarih,kg,durum}=x;const et=kg<0?Math.abs(kg)+' gün geçti':kg===0?'Bugün':kg+' gün kaldı';
+ const txt=`Merhaba ${a.musteri||''}, ${plakaNorm(a.plaka)} plakalı aracınızın ${t.toLocaleLowerCase('tr-TR')} ${kg<0?'süresi '+trDate(tarih)+' tarihinde doldu':trDate(tarih)+' tarihinde doluyor'}.${x.k==='muayene'?' Muayeneden önce araç kontrolü ve bakım için servisimize bekleriz.':' Hatırlatmak istedik.'}\n${FIRMA.usta} ${FIRMA.tel}\n${FIRMA.ad}`;
+ return `<div class="bk"><div class="bk-top">${plate(a.plaka)}<span class="badge b-${durum}">${et}</span></div><div><b>${esc(a.musteri||'Müşteri yok')}</b> <span class="mute">${esc(a.marka||'')}</span></div>
+ <dl><dt>${esc(t)}</dt><dd>${trDate(tarih)}</dd>${a.hatirlatma?`<dt>Son hatırlatma</dt><dd>${trDate(a.hatirlatma)}</dd>`:''}</dl>
+ <div class="bk-act">${a.tel?`<a class="btn wa" href="${esc(waLink(a.tel,txt))}" target="_blank" rel="noopener" data-hatir="${esc(a.id)}">${IC.wa}Hatırlat</a><a class="btn" href="tel:${esc(waNum(a.tel).replace(/^90/,'0'))}">${IC.tel}Ara</a>`:`<button class="btn" data-arac="${esc(a.id)}">Telefon ekle</button>`}</div></div>`}
+
+/* ---------- alacaklar ---------- */
+function rAlacak(){main.dataset.v='alacak';
+ const g={};for(const j of S.isler){const k=isKalan(j);if(k>0)(g[j.aracId]=g[j.aracId]||[]).push(j)}
+ const ls=Object.entries(g).map(([id,js])=>({a:arac(id)||{id},js:js.sort((x,y)=>x.tarih.localeCompare(y.tarih)),t:sum(js,isKalan)})).sort((x,y)=>y.t-x.t);
+ const top=sum(ls,x=>x.t);
+ main.innerHTML=`<div class="vh"><h1>Alacaklar</h1></div>
+ <section class="total-card${top?' neg':''}" style="margin-top:0"><span>Toplam alacak</span><b>${tl(top)}</b><small>${ls.length} müşteriden alınacak para</small></section>
+ <div class="list">${ls.length?ls.map(({a,js,t})=>{const eski=gunFark(js[0].tarih,today());
+  const txt=`Merhaba ${a.musteri||''}, ${plakaNorm(a.plaka)} plakalı aracınızın servis hizmetinden kalan ${tl(t)} tutarında bakiyeniz bulunmaktadır. Uygun olduğunuzda ödemenizi rica ederiz. Teşekkür ederiz.\n${FIRMA.usta} ${FIRMA.tel}\n${FIRMA.ad}`;
+  return `<div class="bk"><div class="bk-top">${plate(a.plaka)}<span class="badge b-gecikti">${tl(t)}</span></div>
+  <div><b>${esc(a.musteri||'Müşteri yok')}</b> <span class="mute">${esc(a.tel||'')}</span></div>
+  <div class="alj">${js.map(j=>`<button class="rowi" data-is="${esc(j.id)}"><span>${trDate(j.tarih)} · ${esc((j.kalemler||[]).map(x=>x.ad).filter(Boolean).join(', ')||'İş')}</span><b>${tl(isKalan(j))}</b><span class="mute">Tutar ${tl(isTop(j))} · ödenen ${tl(num(j.odenen))}</span></button>`).join('')}</div>
+  <p class="mute small" style="margin:0">En eski borç ${eski} gün önce${a.odemeHatir?` · son hatırlatma ${trDate(a.odemeHatir)}`:''}</p>
+  <div class="bk-act">${a.tel?`<a class="btn wa" href="${esc(waLink(a.tel,txt))}" target="_blank" rel="noopener" data-ohatir="${esc(a.id)}">${IC.wa}Ödeme hatırlat</a><a class="btn" href="tel:${esc(waNum(a.tel).replace(/^90/,'0'))}">${IC.tel}Ara</a>`:''}</div></div>`}).join(''):empty('Alacak yok','Bütün işlerin ödemesi tamam.')}</div>`}
+
+/* ---------- fotoğraflar ---------- */
+async function fotoListe(isId){if(fb){const q=await fb.collection('foto').where('isId','==',isId).get();return q.docs.map(d=>d.data())}return (S.foto||[]).filter(x=>x.isId===isId)}
+async function fotoEkle(o){if(fb)await fb.collection('foto').doc(o.id).set(o);else{S.foto=S.foto||[];S.foto.push(o);saveLocal()}}
+async function fotoSil(id){if(fb)await fb.collection('foto').doc(id).delete();else{S.foto=(S.foto||[]).filter(x=>x.id!==id);saveLocal()}}
+function kucult(file){return new Promise((res,rej)=>{const u=URL.createObjectURL(file),img=new Image();img.onload=()=>{const r=Math.min(1,1100/Math.max(img.width,img.height)),c=document.createElement('canvas');c.width=Math.round(img.width*r);c.height=Math.round(img.height*r);c.getContext('2d').drawImage(img,0,0,c.width,c.height);URL.revokeObjectURL(u);res(c.toDataURL('image/jpeg',.7))};img.onerror=()=>{URL.revokeObjectURL(u);rej()};img.src=u})}
+async function fotoPaylas(ls,plaka){try{const files=await Promise.all(ls.map(async(x,i)=>{const b=await (await fetch(x.data)).blob();return new File([b],`${(plaka||'arac').replace(/\s/g,'')}-${x.tur}-${i+1}.jpg`,{type:'image/jpeg'})}));
+ if(navigator.canShare&&navigator.canShare({files})){await navigator.share({files,title:FIRMA.ad,text:`${plaka} servis fotoğrafları`})}else toast('Bu cihaz paylaşmayı desteklemiyor; fotoğrafa basılı tutup kaydedin')}catch(e){if(e&&e.name!=='AbortError')toast('Paylaşılamadı')}}
 /* ---------- vitrin (müşterinin gördüğü ana ekran) ---------- */
 const VITRIN=/vitrin(\.html)?$/.test(location.pathname);
 const ISLER=[['is-motor1.jpg','Motor revizyonu'],['is-seat-on.jpg','Bakımı tamamlanan araç'],['is-motor2.jpg','Motor montajı'],['is-atolye.jpg','Atölyemiz'],['is-seat-motor.jpg','Motor bakımı'],['is-kangoo.jpg','Lift üzerinde onarım'],['is-motor3.jpg','Motor indirme'],['is-tabela.jpg','Akın Kardeşler']];
