@@ -215,7 +215,7 @@ input:focus,select:focus,textarea:focus{outline:2px solid var(--gold);outline-of
 #toast{position:fixed;left:50%;bottom:calc(90px + env(safe-area-inset-bottom));transform:translate(-50%,20px);background:#141416;color:#fff;padding:11px 16px;border-radius:12px;font-weight:600;opacity:0;pointer-events:none;transition:.2s;z-index:80;max-width:90vw;text-align:center}
 #toast.on{opacity:1;transform:translate(-50%,0)}
 </style>
-<div id="sheet" class="sheet" hidden><div class="sheet-bg" data-close></div><div class="sheet-box" role="dialog" aria-modal="true" aria-labelledby="sheetT"><div class="sheet-head"><button class="sgeri" data-close type="button" aria-label="Geri">← Geri</button><h2 id="sheetT"></h2><button class="ib" data-close aria-label="Kapat">×</button></div><div id="sheetB"></div></div></div>
+<div id="sheet" class="sheet" hidden><div class="sheet-bg" data-close></div><div class="sheet-box" role="dialog" aria-modal="true" aria-labelledby="sheetT"><div class="sheet-head"><h2 id="sheetT"></h2><button class="ib" data-close aria-label="Kapat">×</button></div><div id="sheetB"></div></div></div>
 <div id="ask" class="ask" hidden><div><p id="askT"></p><div class="r"><button class="btn" id="askNo">Vazgeç</button><button class="btn primary" id="askOk">Sil</button></div></div></div>
 <div id="login" class="vit" hidden>
  <header class="vt-top"><img src="logo-mark.png" alt="Akın Kardeşler logosu"><div class="vt-nm">AKIN<b>KARDEŞLER</b></div><a class="vb or" href="tel:+905461522828" aria-label="Ara"><svg viewBox="0 0 24 24" class="vic"><path d="M5 3h4l2 5-2.5 1.5a11 11 0 0 0 6 6L16 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 5a2 2 0 0 1 2-2"/></svg><span class="vb2"><small>BATUHAN USTA</small>0546 152 28 28</span></a><button class="vb gh" id="ustaBtn" type="button">Usta Girişi</button></header>
@@ -521,6 +521,8 @@ main{padding-bottom:90px}
 @media(max-width:560px){.g3{grid-template-columns:1fr}}
 .alj{display:grid;border:1px solid var(--line);border-radius:10px;padding:0 10px}
 .btn svg,.vb svg{flex:none}
+.actions .sgeri{flex:none;padding:0 14px;min-height:48px}
+.actions .btn{white-space:nowrap}
 </style>
 <script>
 {
@@ -750,7 +752,7 @@ function render(){VIEWS[cur]();
 
 /* ---------- alt pencere ---------- */
 let sheetHook=null,sheetPushed=false,closing=false,ignorePop=false;
-function openSheet(t,html,full){if(sheetHook&&!$('#sheet').hidden){const h=sheetHook;sheetHook=null;try{h()}catch(e){}}sheetHook=null;if($('#sheet').hidden&&!sheetPushed){try{history.pushState({sheet:1},'');sheetPushed=true}catch(e){}}$('.sheet-box').classList.toggle('full',!!full);$('#sheetT').textContent=t;$('#sheetB').innerHTML=html;$('#sheet').hidden=false;document.body.style.overflow='hidden';$('.sheet-box').scrollTop=0}
+function openSheet(t,html,full){if(sheetHook&&!$('#sheet').hidden){const h=sheetHook;sheetHook=null;try{h()}catch(e){}}sheetHook=null;if($('#sheet').hidden&&!sheetPushed){try{history.pushState({sheet:1},'');sheetPushed=true}catch(e){}}$('.sheet-box').classList.toggle('full',!!full);$('#sheetT').textContent=t;$('#sheetB').innerHTML=html;{const ac=$('#sheetB .actions');const gb='<button type="button" class="btn sgeri" data-close>← Geri</button>';if(ac)ac.insertAdjacentHTML('afterbegin',gb);else $('#sheetB').insertAdjacentHTML('beforeend','<div class="actions">'+gb+'</div>')}$('#sheet').hidden=false;document.body.style.overflow='hidden';$('.sheet-box').scrollTop=0}
 function closeSheet(fromPop){if(closing)return;closing=true;const h=sheetHook;sheetHook=null;if(h){try{h()}catch(e){}}$('#sheet').hidden=true;$('#sheetB').innerHTML='';document.body.style.overflow='';if(sheetPushed){sheetPushed=false;if(!fromPop){ignorePop=true;history.back()}}closing=false;if(window.__yeniSurum)setTimeout(yeniSurumYukle,800)}
 addEventListener('popstate',()=>{if(ignorePop){ignorePop=false;return}if(!$('#sheet').hidden){sheetPushed=false;closeSheet(true)}});
 function ask(msg,ok){return new Promise(res=>{$('#askT').textContent=msg;$('#askOk').textContent=ok||'Sil';$('#ask').hidden=false;
