@@ -19,7 +19,7 @@ body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.45 'Archivo',sys
 button,select,input{font:inherit;color:inherit}
 h1,h2,h3{margin:0;line-height:1.1}
 .top{position:sticky;top:0;z-index:30;display:flex;align-items:center;gap:10px;background:#0d0d0f;padding:calc(8px + env(safe-area-inset-top)) max(12px,env(safe-area-inset-right)) 8px max(12px,env(safe-area-inset-left));border-bottom:3px solid var(--red)}
-.back{flex:none;display:grid;place-items:center;width:34px;height:34px;border-radius:9px;background:#1d1e23;color:#fff;text-decoration:none;font-size:22px;line-height:1}
+.back{flex:none;display:flex;align-items:center;gap:4px;height:36px;padding:0 12px 0 8px;border-radius:10px;background:var(--red);color:#fff;text-decoration:none;font-size:13.5px;font-weight:800}.back svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round}
 .logo{height:28px;width:auto;flex:none}
 .brand{display:flex;flex-direction:column;line-height:1.05;flex:1;overflow:hidden}
 .brand b{font-style:italic;font-weight:900;font-size:clamp(15px,4.2vw,21px);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -52,6 +52,7 @@ canvas{display:block;width:100%;touch-action:manipulation}
 .tabs{display:flex;overflow-x:auto;scrollbar-width:none;border-bottom:1px solid var(--line);background:#111216}
 .tabs::-webkit-scrollbar{display:none}
 .tabs button{flex:none;border:0;background:none;padding:11px 13px;font-size:13px;font-weight:800;color:var(--mute);border-bottom:3px solid transparent;cursor:pointer;white-space:nowrap}
+.tabs .home-tab{flex:none;margin-left:auto;padding:11px 13px;font-size:13px;font-weight:800;color:var(--gold);text-decoration:none;white-space:nowrap}
 .tabs button.on{color:#fff;border-bottom-color:var(--red)}
 .panel{display:none;padding:12px}.panel.on{display:block}
 .grid-data{display:grid;grid-template-columns:repeat(auto-fill,minmax(165px,1fr));gap:6px}
@@ -125,7 +126,7 @@ h3:first-child{margin-top:0}
 </head>
 <body>
 <header class="top">
-  <a class="back" href="index.html" aria-label="Ana sayfa">‹</a>
+  <a class="back" href="index.html#ozet" aria-label="Ana sayfaya dön"><svg viewBox="0 0 24 24"><path d="M15 18l-6-6 6-6"/></svg><span>Ana sayfa</span></a>
   <img class="logo" src="logo-mark.png" alt="">
   <div class="brand"><b>K9K <i>1.5 dCi</i> Motor Simülatörü</b><span>Renault Kangoo · fiziksel model · Akın Servis</span></div>
   <select id="variant" class="sel" aria-label="Motor versiyonu">
@@ -181,6 +182,7 @@ h3:first-child{margin-top:0}
         <button data-t="air">Hava–egzoz</button>
         <button data-t="diag">Arıza &amp; teşhis</button>
         <button data-t="spec">Teknik veri</button>
+        <a href="index.html#ozet" class="home-tab">← Ana sayfa</a>
       </nav>
 
       <div class="panel on" id="p-live">
