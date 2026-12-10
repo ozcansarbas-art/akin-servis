@@ -117,6 +117,7 @@ input[type=range]::-moz-range-thumb{width:18px;height:18px;border-radius:50%;bac
     <button class="btn hot" id="bRun">▶ ÇALIŞTIR</button>
     <button class="btn on" id="bRot">↻ DÖNDÜR</button>
     <button class="btn" id="bLab">⌖ ETİKETLER</button>
+    <button class="btn" id="bHood">◉ KAPUTTAN BAK</button>
     <button class="btn" id="bRes">⟲ GÖRÜNÜMÜ SIFIRLA</button>
   </div>
   <div class="chips" id="chips"></div>
@@ -137,11 +138,11 @@ const PARTS=[
  {id:'rail',ad:'Ortak Yakıt Hattı (Rail)',alt:'Rail basınç sensörü · çok yüksek basınç',gor:'Pompadan gelen yüksek basınçlı yakıtı biriktirir ve dört enjektöre eşit dağıtır.',ar:['Basınç sensörü veya regülatör kaynaklı rail basıncı hataları (P0087 vb.)','Boru rakorlarında sızıntı — sistem çalışırken asla gevşetmeyin, basınç düşmesini bekleyin'],off:[0,3.6,1.7]},
  {id:'kizdirma',ad:'Kızdırma Bujileri',alt:'4 adet · ön ve son ısıtma',gor:'Soğuk havada ilk çalıştırmada ve ısınma süresince yanma odasını ısıtır.',ar:['Yanan buji → soğukta zor çalışma, ilk dakikalarda beyaz duman ve tekleme','Uzun süre sökülmeyen bujiler kapağa sıkışabilir; sökümde kopma riskine dikkat'],off:[0,3.3,-1.1]},
  {id:'emme',ad:'Emme Manifoldu',alt:'Turbo/ara soğutucu çıkışı → silindirler',gor:'Sıkıştırılmış ve soğutulmuş havayı silindirlere dağıtır; EGR gazı da buraya karışır.',ar:['EGR ve karter gazı kaynaklı is–yağ birikimi','Conta veya hortum kaçağı → düşük turbo basıncı (P0299)'],off:[0,2.9,1.8]},
- {id:'egr',ad:'EGR Valfi ve Borusu',alt:'Elektrikli valf · konum sensörlü',gor:'Egzoz gazının bir kısmını emmeye geri vererek yanma sıcaklığını ve NOx emisyonunu düşürür.',ar:['Kurumlanıp açık ya da kapalı takılma (P0400 ailesi)','Rölantide titreme, çekiş düşüklüğü, siyah duman'],off:[-1.3,3.2,1.2]},
+ {id:'egr',ad:'EGR Valfi ve Borusu',alt:'Elektrikli valf · konum sensörlü · konum temsili',gor:'Egzoz gazının bir kısmını emmeye geri vererek yanma sıcaklığını ve NOx emisyonunu düşürür.',ar:['Kurumlanıp açık ya da kapalı takılma (P0400 ailesi)','Rölantide titreme, çekiş düşüklüğü, siyah duman'],off:[-1.3,3.2,1.2]},
  {id:'kapak',ad:'Silindir Kapağı',alt:'Alüminyum · 8 supap · yanma odası tavanı',gor:'Supapları, enjektörleri, kızdırma bujilerini ve eksantriği taşır; yanma odasını üstten kapatır.',ar:['Hararet sonrası eğilme/çatlama — yüzey ölçümü ve basınç testi gerekir','Enjektör yuvasından kompresyon kaçağı'],off:[0,2.85,0]},
  {id:'conta',ad:'Silindir Kapak Contası',alt:'Çok katmanlı çelik (MLS)',gor:'Blok ile kapak arasında yanma, yağ ve soğutma suyu geçişlerini birbirinden ayırır.',ar:['Hararet sonrası conta yakma','Belirtiler: su eksilmesi, genleşme kabında kabarcık, egzozdan beyaz duman'],off:[0,2.2,0]},
  {id:'egzoz',ad:'Egzoz Manifoldu',alt:'Dökme demir · 4 → 1 toplayıcı',gor:'Silindirlerden çıkan sıcak gazı turbo türbinine yönlendirir.',ar:['Çatlak veya saplama kopması → soğukta tıkırtı, is izi','Manifold contası yanması'],off:[0,2.6,-1.5]},
- {id:'turbo',ad:'Turbo',alt:'Değişken geometrili (VGT) · 70 hp sürümde wastegate',gor:'Egzoz enerjisiyle türbini, aynı mil üzerindeki kompresörü çevirir ve emme havasını sıkıştırır.',ar:['Yağ beslemesi veya yağ kalitesi kaynaklı yatak/mil hasarı','VGT kanatçıklarının kurumla takılması → güç kaybı, limp mod','Turbo değişiminde yağ besleme borusu ve dönüşü de kontrol edilmeli'],off:[0,2.2,-2.3]},
+ {id:'turbo',ad:'Turbo',alt:'Değişken geometrili (VGT) · 70 hp sürümde wastegate · konum temsili',gor:'Egzoz enerjisiyle türbini, aynı mil üzerindeki kompresörü çevirir ve emme havasını sıkıştırır.',ar:['Yağ beslemesi veya yağ kalitesi kaynaklı yatak/mil hasarı','VGT kanatçıklarının kurumla takılması → güç kaybı, limp mod','Turbo değişiminde yağ besleme borusu ve dönüşü de kontrol edilmeli'],off:[0,2.2,-2.3]},
  {id:'dpf',ad:'Katalizör / Partikül Filtresi',alt:'DOC + DPF (sürüm ve yıla göre)',gor:'Oksidasyon katalizörü CO ve HC’yi yakar; DPF is partiküllerini tutar ve rejenerasyonla yakar.',ar:['Kısa mesafe kullanımda tıkanma (P2463)','Fark basınç sensörü hortumunun çatlaması','Sık rejenerasyon → yağa yakıt karışması, yağ seviyesinde artış'],off:[0,0.7,-2.6]},
  {id:'pistonlar',ad:'Pistonlar ve Segmanlar',alt:'Çap 76 mm · çanaklı (ω) yanma odası',gor:'Yanma basıncını karşılar ve biyele iletir. Segmanlar sızdırmazlığı ve yağ kontrolünü sağlar; alttan yağ püskürtmeyle soğutulur.',ar:['Segman sıkışması → kartere üfleme, yağ eksiltme','Damlatan enjektöre bağlı piston tepesi hasarı','Kompresyon testi ile teşhis edilir (simülatörde de var)'],off:[0,1.25,0]},
  {id:'biyel',ad:'Biyel Kolları',alt:'Merkez mesafesi 133,75 mm',gor:'Piston pimini krank muylusuna bağlar; yanma kuvvetini krank miline aktarır.',ar:['Bu motor ailesinde bilinen sorun: biyel yatağı sarması/dönmesi','Genellikle uzatılmış yağ değişim aralığı, uygun olmayan yağ veya tıkalı yağ emme süzgeciyle ilişkilendirilir','Belirtiler: alttan metalik vuruntu, yağ basıncı ikazı'],off:[0,0.45,0]},
@@ -149,10 +150,14 @@ const PARTS=[
  {id:'krank',ad:'Krank Mili',alt:'5 ana yatak · strok 80,5 mm',gor:'Pistonların doğrusal hareketini döner harekete çevirir; karşı ağırlıklar dengeyi sağlar.',ar:['Ana ve biyel muylularında aşınma, çizik','Ön/arka keçeden yağ kaçağı','Krank kasnağı (titreşim damperi) kauçuğunda ayrışma'],off:[0,-1.1,0]},
  {id:'karter',ad:'Karter (Yağ Teknesi)',alt:'İçinde yağ emme süzgeci',gor:'Motor yağını toplar; yağ pompası yağı buradaki süzgeçten emer.',ar:['Emme süzgecinin çamurla tıkanması → yağ basıncı düşer, yatak sarar','Tapa veya conta kaçağı'],off:[0,-2.1,0]},
  {id:'yagfiltre',ad:'Yağ Filtresi',alt:'Bloğun ön yüzünde',gor:'Yağdaki partikülleri tutarak yatakları ve turboyu korur.',ar:['Değişim aralığının uzatılması yatak ve turbo riskini artırır','Yağ viskozitesi ve normu araç kitabına göre seçilmeli'],off:[-0.2,-0.6,2.0]},
- {id:'triger',ad:'Triger Seti',alt:'Kayış · gergi · su pompası · kasnaklar',gor:'Krank milini, eksantriği ve yüksek basınç pompasını senkron döndürür; su pompası da bu hattadır.',ar:['Kopması motorda ağır hasara yol açar (piston–supap teması)','Değişim aralığı model yılına göre değişir; araç bakım kitabına bakın','Gergi, avara ve su pompasıyla birlikte set olarak değiştirilmesi önerilir'],off:[1.8,0,0]},
+ {id:'triger',ad:'Triger Seti',alt:'Motorun sağ ucu · kayış · gergi · su pompası · kasnaklar',gor:'Krank milini, eksantriği ve yüksek basınç pompasını senkron döndürür; su pompası da bu hattadır.',ar:['Kopması motorda ağır hasara yol açar (piston–supap teması)','Değişim aralığı model yılına göre değişir; araç bakım kitabına bakın','Gergi, avara ve su pompasıyla birlikte set olarak değiştirilmesi önerilir'],off:[1.8,0,0]},
  {id:'pompa',ad:'Yüksek Basınç Pompası',alt:'Triger kayışıyla tahrikli',gor:'Yakıtı rail basıncına sıkıştırır; basıncı motor beyni (ECU) kontrol eder.',ar:['Su veya kirli yakıta hassastır — yakıt filtresi düzenli değişmeli, suyu boşaltılmalı','Pompa içi aşınma talaşı tüm sistemi (rail, enjektör) kirletebilir'],off:[1.4,1.6,0.9]},
  {id:'alternator',ad:'Alternatör + Vakum Pompası',alt:'Kanallı kayışla krank kasnağından tahrikli',gor:'Aküyü şarj eder. Bu motor ailesinde vakum pompası genellikle alternatörün arkasındadır ve fren servosunu besler.',ar:['Rulman sesi, şarj voltajı düşüklüğü','Vakum pompası yağ kaçağı veya zayıf fren hissi'],off:[0.8,-0.2,2.2]},
- {id:'volan',ad:'Çift Kütleli Volan (DMF)',alt:'Debriyaj tarafı · marş dişlisi',gor:'Krank titreşimlerini sönümler, debriyaj baskısını taşır ve marş motorunun döndürdüğü dişliyi içerir.',ar:['Rölantide ve stop anında takırtı, kalkışta titreme','Debriyaj değişiminde volan boşluğu ve sapması mutlaka ölçülmeli'],off:[-2.0,0,0]},
+ {id:'intercooler',ad:'Ara Soğutucu ve Turbo Hortumları',alt:'Ön tamponun arkasında, alt bölgede (temsili)',gor:'Turbonun sıkıştırıp ısıttığı havayı soğutur; soğuk hava daha yoğun olduğu için güç ve verim artar.',ar:['Hortum kelepçesi çıkması veya hortum yırtılması → ani güç kaybı, ıslık sesi, P0299','Peteğin içinde yağ birikmesi turbo keçe sızıntısına işaret edebilir','Ön darbelerde petek ezilmesi'],off:[0,-0.7,-1.5]},
+ {id:'trigerkapak',ad:'Triger Kapağı',alt:'Plastik · motorun sağ ucu (triger tarafı)',gor:'Triger kayışını ve kasnakları toz, su ve yabancı maddelerden korur.',ar:['Kırık/eksik kapak → kayışa taş veya su girmesi, erken aşınma','Kapak sökülünce kayış durumu (çatlak, diş eksiği, yağlanma) kontrol edilmeli'],off:[3.0,0,0]},
+ {id:'takoz',ad:'Motor Takozları',alt:'Sağ üst takoz · sol şanzıman takozu · alt tork kolu',gor:'Motoru ve şanzımanı gövdeye bağlar, titreşimi sönümler. Alt tork kolu motorun ileri–geri sallanmasını sınırlar.',ar:['Yırtık takoz → kalkışta ve vites geçişinde vuruntu, kabinde titreşim','Alt tork kolu burcu aşınması → gaz verip kesince “tak” sesi'],off:[0.6,1.4,0.5]},
+ {id:'sanziman',ad:'Şanzıman (5 İleri Manuel)',alt:'Motorun sol ucu · debriyaj muhafazası · marş motoru',gor:'Motor torkunu vites oranlarıyla çoğaltıp diferansiyel üzerinden ön tekerleklere iletir. Marş motoru debriyaj muhafazasına bağlıdır.',ar:['Rulman uğultusu (özellikle 5. viteste veya boşta)','Debriyaj baskı/disk aşınması → kaçırma, kalkışta titreme','Aks keçesinden yağ kaçağı; yağ seviyesi kontrol edilmeli'],off:[-2.3,-0.5,0]},
+ {id:'volan',ad:'Çift Kütleli Volan (DMF)',alt:'Debriyaj tarafı · marş dişlisi',gor:'Krank titreşimlerini sönümler, debriyaj baskısını taşır ve marş motorunun döndürdüğü dişliyi içerir.',ar:['Rölantide ve stop anında takırtı, kalkışta titreme','Debriyaj değişiminde volan boşluğu ve sapması mutlaka ölçülmeli'],off:[-1.3,0,0]},
 ];
 PARTS.forEach((p,i)=>{p.num=String(i+1).padStart(2,'0');p.delay=(i/(PARTS.length-1))*0.35;});
 
@@ -381,12 +386,44 @@ const anim={};
  for(let k=0;k<8;k++){const a=k*PI/4;mk(p,cylX(.05,.14,0,Math.cos(a)*.6,Math.sin(a)*.6,10),g,false);}
  mk(p,torX(.92,.06,-.07,0,0,PI*.8,40),g);const t2=torX(.92,.06,0,0,0,PI*.8,40);t2.rotateX(PI);t2.translate(-.07,0,0);mk(p,t2,g);})();
 
+// Ara soğutucu + hortumlar (ön, alt)
+(()=>{const p=P.intercooler;mk(p,box(2.6,.85,.14,0,-.85,-3.25));mk(p,box(2.7,.95,.05,0,-.85,-3.17));
+ for(let k=0;k<9;k++)mk(p,box(2.5,.012,.16,0,-1.22+k*.093,-3.25),undefined,false);
+ mk(p,box(.22,.95,.22,1.4,-.85,-3.25));mk(p,box(.22,.95,.22,-1.4,-.85,-3.25));
+ mk(p,tube([[.75,2.3,-1.95],[1.05,1.9,-2.4],[1.45,.6,-2.9],[1.45,-.4,-3.2]],.09,10,40));
+ mk(p,tube([[-1.45,-.4,-3.2],[-2.0,.3,-2.9],[-2.55,1.9,-2.2],[-2.7,3.0,-.6],[-2.6,3.35,1.0],[-2.42,3.36,1.55]],.1,10,60));
+ [[1.45,-.25,-3.2],[-1.6,-.2,-3.12],[-2.68,2.9,-.9]].forEach(q=>mk(p,torZ(.12,.02,...q)));})();
+// Triger kapağı (kayış hattını saran plastik kapak)
+(()=>{const p=P.trigerkapak;const pl=[[0,0,.45],[3.12,0,.75],[1.95,1.15,.55],[1.25,-.55,.32],[1.0,.78,.4]];const sm=[];
+ for(const q of pl)for(let i=0;i<40;i++){const a=i/40*PI*2;sm.push([q[0]+Math.cos(a)*q[2],q[1]+Math.sin(a)*q[2]]);}
+ const h=convexHull(sm);const sh=poly(h.map(([y,z])=>[-z,y]));
+ mk(p,prismX(sh,.04,2.3));const rim=poly(h.map(([y,z])=>[-z,y]));const inn=new THREE.Path();h.slice().reverse().forEach(([y,z],i)=>{const cy=1.4,cz=.2,k=.9;const P2=[-(cz+(z-cz)*k),cy+(y-cy)*k];i?inn.lineTo(...P2):inn.moveTo(...P2);});rim.holes.push(inn);
+ mk(p,prismX(rim,.22,2.19));mk(p,box(.05,.18,.4,2.33,2.0,-.2));})();
+// Motor takozları (sarkaç tipi bağlantı)
+(()=>{const p=P.takoz;mk(p,box(.5,.3,.9,2.05,2.55,-.1));mk(p,cylY(.32,.28,2.05,2.86,.55,32));mk(p,torY(.32,.03,2.05,3.0,.55));mk(p,box(.25,.12,1.0,2.05,3.06,1.2));
+ mk(p,cylY(.3,.26,-3.4,.92,.1,32));mk(p,torY(.3,.03,-3.4,1.05,.1));mk(p,box(.9,.1,.3,-3.4,1.1,.1));
+ cylBetween(p,[-.4,-1.25,.75],[-.4,-1.35,1.95],.05,10);mk(p,torX(.12,.04,-.4,-1.25,.75));mk(p,torX(.14,.05,-.4,-1.35,1.95));mk(p,box(.4,.3,.3,-.4,-1.0,.62));})();
+// Şanzıman
+(()=>{const p=P.sanziman;mk(p,coneX(.95,1.45,.6,-2.55,0,0,48));mk(p,torX(1.45,.04,-2.26,0,0,PI*2,96));
+ mk(p,prismX(rrect(1.15,1.25,.22),1.0,-3.35));mk(p,cylZ(.55,1.0,-3.0,-.75,-.15,36));
+ mk(p,cylX(.17,.4,-4.05,-.75,-.15,20));mk(p,cylX(.3,.06,-4.25,-.75,-.15,6));mk(p,cylX(.17,.3,-2.35,-.95,-.15,20));
+ mk(p,cylX(.2,.62,-2.62,-.45,.98,24));mk(p,cylX(.13,.2,-2.98,-.45,.98,16));mk(p,box(.2,.18,.25,-2.55,-.2,.98));
+ mk(p,box(.25,.3,.25,-3.3,.75,-.35));cylBetween(p,[-3.3,.9,-.35],[-3.05,1.25,-.6],.03,8);
+ for(let k=0;k<5;k++)mk(p,box(.04,1.0,.06,-2.95-k*.18,-.05,.6),undefined,false);})();
 // Parça merkezleri (montajlı hâlde)
 const _b=new THREE.Box3();
 PARTS.forEach(p=>{_b.setFromObject(p.group);p.center=_b.getCenter(new THREE.Vector3());});
 
 /* ───────────────────────── projeksiyon tabanı ───────────────────────── */
 const env=new THREE.Group();scene.add(env);const BASE=-3.75;
+// yön işaretleri: motor araçtaki gibi enine; ön = radyatör tarafı
+const dirMarks=[];
+[['▲ ÖN · RADYATÖR',0,-4.9,PI],['ARKA · TORPİDO ▲',0,4.9,0],['SAĞ · TRİGER ▲',4.9,0,PI/2],['▲ SOL · ŞANZIMAN',-4.9,0,-PI/2]].forEach(([t,x,z,r])=>{
+ const c=document.createElement('canvas');c.width=1024;c.height=96;const tx=new THREE.CanvasTexture(c);
+ const draw=()=>{const g=c.getContext('2d');g.clearRect(0,0,1024,96);g.font='44px Michroma, sans-serif';g.textAlign='center';g.textBaseline='middle';g.shadowColor='#39d0ff';g.shadowBlur=14;g.fillStyle='#9fe9ff';g.fillText(t,512,50);tx.needsUpdate=true;};
+ draw();document.fonts&&document.fonts.ready.then(draw);
+ const m=new THREE.Mesh(new THREE.PlaneGeometry(3.6,.34).rotateX(-PI/2),new THREE.MeshBasicMaterial({map:tx,transparent:true,opacity:.8,blending:THREE.AdditiveBlending,depthWrite:false}));
+ m.position.set(x,BASE+.01,z);m.rotation.y=r;env.add(m);dirMarks.push(m);});
 const lineM=(c,o)=>new THREE.LineBasicMaterial({color:c,transparent:true,opacity:o,blending:THREE.AdditiveBlending,depthWrite:false});
 function ring(r,seg,dash,mat){const pos=[];for(let i=0;i<seg;i++){if(dash&&i%dash===dash-1)continue;const a0=i/seg*PI*2,a1=(i+1)/seg*PI*2;pos.push(Math.cos(a0)*r,0,Math.sin(a0)*r,Math.cos(a1)*r,0,Math.sin(a1)*r);}const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));return new THREE.LineSegments(g,mat);}
 const rings=[];
@@ -438,7 +475,9 @@ $('bRot').onclick=()=>{st.rot=!st.rot;$('bRot').classList.toggle('on',st.rot);};
 $('bLab').onclick=()=>{st.labels=!st.labels;$('bLab').classList.toggle('on',st.labels);};
 $('bLab').classList.toggle('on',st.labels);
 $('bRes').onclick=resetView;
-function resetView(){camS.th=.78;camS.ph=1.17;camS.zoom=1;camS.vth=camS.vph=0;select(null);}
+function goView(th,ph,z){const d=((th-camS.th)%(2*PI)+3*PI)%(2*PI)-PI;camS.goal={th:camS.th+d,ph,z};camS.vth=camS.vph=0;st.idle=-6;}
+function resetView(){goView(.78,1.17,1);select(null);}
+$('bHood').onclick=()=>{goView(PI+.22,.72,1.08);blip(560);};
 addEventListener('keydown',e=>{if(e.target.tagName==='INPUT')return;const k=e.key.toLowerCase();
  if(k==='e')$('bEx').click();else if(k===' '){e.preventDefault();$('bRun').click();}else if(k==='r')$('bRot').click();else if(k==='l')$('bLab').click();
  else if(k==='escape')select(null);else if(k==='arrowright')$('inext').click();else if(k==='arrowleft')$('iprev').click();});
@@ -476,16 +515,16 @@ function viewOff(dt){const inf=$('info');occ=(mob()&&!inf.classList.contains('hi
 addEventListener('resize',resize);resize();
 
 /* ───────────────────────── boot sekansı ───────────────────────── */
-const bootLines=['HOLO PROJEKSİYON BAŞLATILIYOR','MODEL ▸ RENAULT K9K 1.5 dCi','GEOMETRİ ▸ ÇAP 76 · STROK 80,5 · 1461 cm³',`PARÇA TARAMASI ▸ ${PARTS.length} / ${PARTS.length}`,'ŞEMATİK MODEL · ÖLÇÜLER YAKLAŞIK'];
+const bootLines=['HOLO PROJEKSİYON BAŞLATILIYOR','MODEL ▸ RENAULT K9K 1.5 dCi','GEOMETRİ ▸ ÇAP 76 · STROK 80,5 · 1461 cm³',`PARÇA TARAMASI ▸ ${PARTS.length} / ${PARTS.length}`,'YERLEŞİM ▸ ENİNE · ÖN = RADYATÖR · SOL = ŞANZIMAN','ŞEMATİK MODEL · ÖLÇÜLER YAKLAŞIK'];
 (()=>{let i=0;const t=$('bootTxt');const iv=setInterval(()=>{t.textContent=bootLines.slice(0,++i).join('\n');if(i>=bootLines.length){clearInterval(iv);setTimeout(()=>$('boot').classList.add('off'),900);}},330);})();
 
 /* ───────────────────────── döngü ───────────────────────── */
 const sm=(a,b,x)=>{const t=Math.min(1,Math.max(0,(x-a)/(b-a)));return t*t*(3-2*t);};
-const tmp=V(0,0,0),tgt=V(0,1.3,0);
-let last=performance.now(),hudT=0,flick=1;
+const tmp=V(0,0,0),tgt=V(-.5,1.3,0);
+const T0=performance.now();let last=T0,hudT=0,flick=1;
 function lift(local,pk){let d=((local-pk*PI/180)%(4*PI)+6*PI)%(4*PI)-2*PI;const hw=120*PI/180;return Math.abs(d)<hw?Math.pow(Math.cos(d/hw*PI/2),2)*.09:0;}
 function frame(now){requestAnimationFrame(frame);const dt=Math.min(.05,(now-last)/1000);last=now;const t=now/1000;
- U.uTime.value=t;st.boot+=dt;U.uReveal.value=-4.2+Math.min(1,st.boot/2.8)*12.5;
+ U.uTime.value=t;st.boot=(now-T0)/1000;U.uReveal.value=-4.2+Math.min(1,st.boot/2.8)*12.5;
  if(Math.random()<.012)flick=.55+Math.random()*.3;flick+=(1-flick)*Math.min(1,dt*9);U.uFlick.value=flick;
  // ayrıştırma
  st.E+=(st.Et-st.E)*Math.min(1,dt*3.2);if(Math.abs(st.Et-st.E)<.001)st.E=st.Et;$('exv').textContent=Math.round(st.E*100)+'%';
@@ -507,9 +546,10 @@ function frame(now){requestAnimationFrame(frame);const dt=Math.min(.05,(now-last
  rings.forEach((m,i)=>m.rotation.y=t*(i%2?-.05:.08)*(1+i*.3));
  const pa=pgeo.attributes.position.array;for(let i=0;i<NP;i++){pa[i*3+1]+=ps[i]*dt;if(pa[i*3+1]>BASE+10)pa[i*3+1]=BASE;}pgeo.attributes.position.needsUpdate=true;
  // kamera
+ if(camS.goal){const g=camS.goal,k=Math.min(1,dt*3.2);camS.th+=(g.th-camS.th)*k;camS.ph+=(g.ph-camS.ph)*k;camS.zoom+=(g.z-camS.zoom)*k;if(Math.abs(g.th-camS.th)+Math.abs(g.ph-camS.ph)<.003||ptr.size)camS.goal=null;}
  st.idle+=dt;if(!ptr.size){camS.th+=camS.vth;camS.ph+=camS.vph;camS.vth*=.92;camS.vph*=.92;if(st.rot&&st.idle>2.5)camS.th+=dt*.16;}
  camS.ph=Math.min(2.75,Math.max(.25,camS.ph));
- if(st.sel){tmp.copy(st.sel.center).add(st.sel.group.position);tgt.lerp(tmp,Math.min(1,dt*3));}else{tmp.set(0,1.2+st.E*.85,0);tgt.lerp(tmp,Math.min(1,dt*3));}
+ if(st.sel){tmp.copy(st.sel.center).add(st.sel.group.position);tgt.lerp(tmp,Math.min(1,dt*3));}else{tmp.set(-.5,1.2+st.E*.85,0);tgt.lerp(tmp,Math.min(1,dt*3));}
  const asp=W/Math.max(1,H-60-occ);const fit=(asp<1.15?13.6/asp:11)*(1+st.E*.6)*(st.sel&&st.iso?.55:1);
  const rr=fit*camS.zoom;camera.position.set(tgt.x+rr*Math.sin(camS.ph)*Math.sin(camS.th),tgt.y+rr*Math.cos(camS.ph),tgt.z+rr*Math.sin(camS.ph)*Math.cos(camS.th));camera.lookAt(tgt);
  viewOff(dt);renderer.render(scene,camera);
