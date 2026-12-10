@@ -1,0 +1,1161 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>K9K 1.5 dCi Motor Simülatörü · Akın Servis</title>
+<meta name="theme-color" content="#0d0d0f">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" sizes="180x180" href="icon-180.png?v=3">
+<link rel="icon" href="icon-192.png?v=3">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Michroma&family=Archivo:ital,wght@0,400;0,600;0,700;0,800;1,800;1,900&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#0b0c0e;--card:#141519;--card2:#1b1d22;--line:#2a2d34;--ink:#eceae4;--mute:#8d929b;--red:#d3202a;--red2:#ff3b43;--gold:#c9a24a;--ok:#2fbf71;--warn:#f0a020;--blue:#4ea3ff;--mono:'JetBrains Mono',ui-monospace,monospace}
+*{box-sizing:border-box;min-width:0}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.45 'Archivo',system-ui,sans-serif;padding-bottom:calc(150px + env(safe-area-inset-bottom));overflow-x:clip;-webkit-tap-highlight-color:transparent}
+button,select,input{font:inherit;color:inherit}
+h1,h2,h3{margin:0;line-height:1.1}
+.top{position:sticky;top:0;z-index:30;display:flex;align-items:center;gap:10px;background:#0d0d0f;padding:calc(8px + env(safe-area-inset-top)) max(12px,env(safe-area-inset-right)) 8px max(12px,env(safe-area-inset-left));border-bottom:3px solid var(--red)}
+.back{flex:none;display:grid;place-items:center;width:34px;height:34px;border-radius:9px;background:#1d1e23;color:#fff;text-decoration:none;font-size:22px;line-height:1}
+.logo{height:28px;width:auto;flex:none}
+.brand{display:flex;flex-direction:column;line-height:1.05;flex:1;overflow:hidden}
+.brand b{font-style:italic;font-weight:900;font-size:clamp(15px,4.2vw,21px);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.brand b i{color:var(--red2);font-style:inherit}
+.brand span{font-size:12px;color:var(--gold);font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sel{background:#1d1e23;border:1px solid #33363e;border-radius:9px;padding:6px 8px;font-size:13px;font-weight:600}
+.chip{flex:none;display:flex;align-items:center;gap:6px;background:#1d1e23;border:1px solid #33363e;border-radius:99px;padding:6px 11px;font-size:13px;font-weight:700;cursor:pointer}
+.chip.on{background:var(--red);border-color:var(--red)}
+.chip svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.wrap{max-width:1480px;margin:0 auto;padding:12px max(10px,env(safe-area-inset-left));display:grid;gap:12px;grid-template-columns:1fr}
+@media (min-width:1080px){.wrap{grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);align-items:start}.col{display:grid;gap:12px}}
+.col{display:grid;gap:12px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;overflow:hidden}
+.card-h{display:flex;align-items:center;gap:10px;padding:10px 12px;border-bottom:1px solid var(--line);flex-wrap:wrap}
+.card-h h2{font-size:14px;font-weight:800;letter-spacing:.04em;text-transform:uppercase;flex:1;white-space:nowrap}
+.card-h h2 small{font-weight:600;color:var(--mute);letter-spacing:0;text-transform:none;font-size:12px;margin-left:6px}
+canvas{display:block;width:100%;touch-action:manipulation}
+#cvEng{aspect-ratio:1000/690;background:radial-gradient(ellipse at 50% 40%,#1a1c21,#0e0f12)}
+#cvCluster{aspect-ratio:1000/400;background:#08090b}
+.seg{display:inline-flex;background:#0e0f12;border:1px solid #2e3138;border-radius:9px;padding:2px}
+.seg button{border:0;background:none;padding:5px 9px;border-radius:7px;font-size:12px;font-weight:700;color:var(--mute);cursor:pointer}
+.seg button.on{background:#2a2d35;color:#fff}
+.legend{display:flex;flex-wrap:wrap;gap:6px 14px;padding:8px 12px;font-size:12px;color:var(--mute);border-top:1px solid var(--line)}
+.legend i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:5px;vertical-align:-1px}
+.lamps{display:flex;justify-content:center;gap:8px;padding:8px;background:#08090b;border-top:1px solid #1a1c20;flex-wrap:wrap}
+.lamp{width:38px;height:30px;display:grid;place-items:center;border-radius:6px;background:#111216;color:#2a2c31;transition:color .12s,filter .12s}
+.lamp svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.lamp.y{color:#ffb21a;filter:drop-shadow(0 0 6px #ffb21a88)}.lamp.r{color:#ff3434;filter:drop-shadow(0 0 6px #ff343488)}.lamp.g{color:#35d07f;filter:drop-shadow(0 0 6px #35d07f88)}
+.lamp.blink{animation:bl .5s steps(2) infinite}@keyframes bl{50%{opacity:.15}}
+.tabs{display:flex;overflow-x:auto;scrollbar-width:none;border-bottom:1px solid var(--line);background:#111216}
+.tabs::-webkit-scrollbar{display:none}
+.tabs button{flex:none;border:0;background:none;padding:11px 13px;font-size:13px;font-weight:800;color:var(--mute);border-bottom:3px solid transparent;cursor:pointer;white-space:nowrap}
+.tabs button.on{color:#fff;border-bottom-color:var(--red)}
+.panel{display:none;padding:12px}.panel.on{display:block}
+.grid-data{display:grid;grid-template-columns:repeat(auto-fill,minmax(165px,1fr));gap:6px}
+.grp{grid-column:1/-1;font-size:11.5px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--gold);margin-top:8px;border-bottom:1px solid #2a2d34;padding-bottom:3px}
+.grp:first-child{margin-top:0}
+.d{background:var(--card2);border:1px solid #24272d;border-radius:9px;padding:6px 9px}
+.d span{display:block;font-size:11.5px;color:var(--mute);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.d b{font-family:var(--mono);font-size:15px;font-weight:600}
+.d b small{font-family:'Archivo';font-size:11px;color:var(--mute);font-weight:600;margin-left:3px}
+.d.alert{border-color:#7a2a2a;background:#2a1517}.d.alert b{color:#ff6b6b}
+.kpis{display:grid;grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:6px;margin-top:8px}
+.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.btn{border:1px solid #3a3d45;background:#1f2127;border-radius:10px;padding:8px 12px;font-weight:700;font-size:13px;cursor:pointer}
+.btn:hover{background:#272a31}.btn.red{background:var(--red);border-color:var(--red)}.btn:disabled{opacity:.4;cursor:not-allowed}
+.set{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:10px;padding:12px}
+.set label{display:grid;gap:4px;font-size:12.5px;color:var(--mute);font-weight:600}
+.set label b{color:var(--ink);font-family:var(--mono);font-weight:600}
+.set .lr{display:flex;justify-content:space-between}
+input[type=range]{width:100%;accent-color:var(--red)}
+.tog{display:flex!important;align-items:center;gap:10px;grid-template-columns:none!important;cursor:pointer}
+.tog input{appearance:none;width:40px;height:22px;border-radius:99px;background:#33363e;position:relative;flex:none;cursor:pointer;transition:.15s}
+.tog input::after{content:'';position:absolute;top:3px;left:3px;width:16px;height:16px;border-radius:50%;background:#bbb;transition:.15s}
+.tog input:checked{background:var(--red)}.tog input:checked::after{left:21px;background:#fff}
+.faults{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:8px}
+.fault{display:flex;gap:10px;align-items:flex-start;background:var(--card2);border:1px solid #24272d;border-radius:10px;padding:9px 10px;cursor:pointer}
+.fault input{margin-top:3px}
+.fault b{display:block;font-size:13.5px}.fault span{font-size:12px;color:var(--mute)}
+.fault:has(input:checked){border-color:#8a2a2a;background:#231416}
+table{width:100%;border-collapse:collapse;font-size:13px}
+th,td{text-align:left;padding:7px 8px;border-bottom:1px solid #24272d;vertical-align:top}
+th{color:var(--mute);font-weight:700;font-size:12px}
+td.code{font-family:var(--mono);font-weight:600;color:#ffb21a;white-space:nowrap}
+.note{font-size:12.5px;color:var(--mute);margin:10px 0 0}
+.tag{display:inline-block;padding:1px 7px;border-radius:99px;font-size:11px;font-weight:800}
+.tag.a{background:#5a1a1a;color:#ff8080}.tag.s{background:#2d2f35;color:#aaa}
+.bars{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:8px}
+.bar{background:var(--card2);border:1px solid #24272d;border-radius:9px;padding:8px;text-align:center}
+.bar .t{height:80px;position:relative;background:#0e0f12;border-radius:6px;margin:6px 0;overflow:hidden}
+.bar .t i{position:absolute;left:0;right:0;background:var(--blue)}
+.bar .t .z{position:absolute;left:0;right:0;top:50%;border-top:1px dashed #555}
+.bar b{font-family:var(--mono);font-size:13px}.bar span{font-size:11.5px;color:var(--mute)}
+h3{font-size:13px;font-weight:800;letter-spacing:.05em;text-transform:uppercase;color:#cfccc4;margin:14px 0 6px}
+h3:first-child{margin-top:0}
+.spec td:first-child{color:var(--mute);width:44%}
+/* alt kontrol çubuğu */
+.ctrl{position:fixed;left:0;right:0;bottom:0;z-index:40;background:linear-gradient(#141519f2,#0d0d0ff8);backdrop-filter:blur(8px);border-top:2px solid var(--red);padding:8px max(8px,env(safe-area-inset-right)) calc(8px + env(safe-area-inset-bottom)) max(8px,env(safe-area-inset-left))}
+.ctrl-in{max-width:980px;margin:0 auto;display:grid;grid-template-columns:auto auto 1fr;gap:8px;align-items:stretch}
+.keyb{display:grid;gap:6px;grid-template-rows:1fr 1fr;width:78px}
+.kbtn{border:1px solid #3a3d45;background:#1f2127;border-radius:11px;font-size:11.5px;font-weight:900;letter-spacing:.04em;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;user-select:none;-webkit-user-select:none;touch-action:none}
+.kbtn small{font-size:9.5px;color:var(--mute);font-weight:700}
+.kbtn.on{background:#2b2410;border-color:var(--gold);color:var(--gold)}
+.kbtn.run{background:#10301f;border-color:var(--ok);color:#7ff0b0}
+.kbtn.press{background:var(--red);border-color:var(--red);color:#fff}
+.gears{display:grid;grid-template-columns:repeat(4,34px);grid-template-rows:1fr 1fr;gap:5px}
+.gears button{border:1px solid #3a3d45;background:#1a1c21;border-radius:9px;font-family:'Michroma';font-size:13px;cursor:pointer;padding:0}
+.gears button.on{background:var(--gold);color:#111;border-color:var(--gold)}
+.pedals{display:grid;grid-template-columns:1fr 1fr 1.25fr;gap:7px}
+.pedal{position:relative;border-radius:11px;background:repeating-linear-gradient(0deg,#22252b 0 6px,#1a1c21 6px 12px);border:1px solid #3a3d45;overflow:hidden;touch-action:none;user-select:none;-webkit-user-select:none;cursor:ns-resize;height:118px}
+.pedal i{position:absolute;left:0;right:0;bottom:0;height:0;background:linear-gradient(#ff3b4388,#d3202acc);transition:height .04s}
+.pedal.br i{background:linear-gradient(#ffb21a88,#c97a00cc)}.pedal.cl i{background:linear-gradient(#4ea3ff88,#1c64c0cc)}
+.pedal span{position:absolute;inset:auto 0 6px;text-align:center;font-size:11px;font-weight:900;letter-spacing:.06em;z-index:1}
+.pedal em{position:absolute;top:6px;left:0;right:0;text-align:center;font-style:normal;font-family:var(--mono);font-size:12px;z-index:1;color:#ddd}
+@media (max-width:560px){.logo,.brand span,.chip span{display:none}.chip{padding:7px 9px}.lamp{width:32px;height:28px}.lamp svg{width:20px;height:20px}.lamps{gap:5px}.pedal span{font-size:9.5px;letter-spacing:0}.card-h h2 small{display:none}}
+@media (max-width:420px){.pedal span{font-size:8.5px}.keyb{width:66px}.gears{grid-template-columns:repeat(4,30px)}.pedal{height:108px}body{padding-bottom:calc(138px + env(safe-area-inset-bottom))}}
+.toast{position:fixed;left:50%;bottom:calc(150px + env(safe-area-inset-bottom));transform:translateX(-50%);background:#24262c;border:1px solid #444;border-radius:10px;padding:8px 14px;font-size:13px;font-weight:700;z-index:50;opacity:0;transition:opacity .2s;pointer-events:none;white-space:nowrap}
+.toast.on{opacity:1}
+.scrollx{overflow-x:auto;border-radius:10px}.scrollx canvas{min-width:760px}.swipe{display:none;font-size:12px;color:var(--mute);margin-top:6px}@media (max-width:780px){.swipe{display:block}}
+.kb{font-size:11.5px;color:var(--mute);padding:0 12px 12px}
+.kb kbd{font-family:var(--mono);background:#24262c;border:1px solid #3a3d45;border-bottom-width:2px;border-radius:5px;padding:0 5px;font-size:11px;color:#ddd}
+</style>
+</head>
+<body>
+<header class="top">
+  <a class="back" href="index.html" aria-label="Ana sayfa">‹</a>
+  <img class="logo" src="logo-mark.png" alt="">
+  <div class="brand"><b>K9K <i>1.5 dCi</i> Motor Simülatörü</b><span>Renault Kangoo · fiziksel model · Akın Servis</span></div>
+  <select id="variant" class="sel" aria-label="Motor versiyonu">
+    <option value="70">70 BG · E4</option>
+    <option value="90" selected>90 BG · E5</option>
+    <option value="110">110 BG · E5</option>
+  </select>
+  <button id="snd" class="chip" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M11 5 6 9H3v6h3l5 4z"/><path id="sndW" d="M16 9a4 4 0 0 1 0 6M19 6a8 8 0 0 1 0 12"/></svg><span>Ses</span></button>
+</header>
+
+<main class="wrap">
+  <div class="col">
+    <section class="card">
+      <div class="card-h">
+        <h2>Motor kesiti<small id="engSub">silindir 1-3-4-2</small></h2>
+        <div class="seg" id="slow"><button data-v="0.02">×1/50</button><button data-v="0.1" class="on">×1/10</button><button data-v="1">Gerçek</button></div>
+      </div>
+      <canvas id="cvEng"></canvas>
+      <div class="legend">
+        <span><i style="background:#3a7bd5"></i>Emme havası</span>
+        <span><i style="background:#7a4fb0"></i>Sıkıştırma</span>
+        <span><i style="background:#f07a1a"></i>Yanma</span>
+        <span><i style="background:#6d6258"></i>Egzoz gazı</span>
+        <span><i style="background:#9fe6ff"></i>Enjeksiyon</span>
+        <span>Renkler, çevrim modelinden hesaplanan anlık gaz sıcaklığını gösterir.</span>
+      </div>
+    </section>
+    <section class="card">
+      <canvas id="cvCluster"></canvas>
+      <div class="lamps" id="lamps"></div>
+    </section>
+    <section class="card">
+      <div class="card-h"><h2>Ortam ve yük</h2>
+        <button class="btn" id="bWarm">Sıcak motor</button><button class="btn" id="bCold">Soğuk motor</button></div>
+      <div class="set">
+        <label><span class="lr">Dış sıcaklık <b id="vTamb">20 °C</b></span><input id="iTamb" type="range" min="-25" max="40" step="1" value="20"></label>
+        <label><span class="lr">Yük (sürücü hariç) <b id="vLoad">150 kg</b></span><input id="iLoad" type="range" min="0" max="800" step="10" value="150"></label>
+        <label><span class="lr">Yol eğimi <b id="vGrade">0 %</b></span><input id="iGrade" type="range" min="-12" max="20" step="1" value="0"></label>
+        <label><span class="lr">Isıl zaman hızı <b id="vTs">×1</b></span><input id="iTs" type="range" min="0" max="3" step="1" value="0"></label>
+        <label class="tog"><input type="checkbox" id="iAuto" checked> Otomatik debriyaj (yardımcı)</label>
+        <label class="tog"><input type="checkbox" id="iAc"> Klima kompresörü</label>
+      </div>
+      <div class="kb">Klavye: <kbd>K</kbd> kontak · <kbd>Boşluk</kbd> marş (basılı tut) · <kbd>↑</kbd> gaz · <kbd>↓</kbd> fren · <kbd>C</kbd> debriyaj · <kbd>1</kbd>–<kbd>5</kbd> vites · <kbd>N</kbd> boş · <kbd>R</kbd> geri. Gaz/fren pedalında parmağınızı yukarı kaydırdıkça basma oranı artar.</div>
+    </section>
+  </div>
+
+  <div class="col">
+    <section class="card">
+      <nav class="tabs" id="tabs">
+        <button data-t="live" class="on">Canlı veri</button>
+        <button data-t="comb">Yanma analizi</button>
+        <button data-t="perf">Performans</button>
+        <button data-t="air">Hava–egzoz</button>
+        <button data-t="diag">Arıza &amp; teşhis</button>
+        <button data-t="spec">Teknik veri</button>
+      </nav>
+
+      <div class="panel on" id="p-live">
+        <canvas id="cvTrend" style="aspect-ratio:1000/300;background:#0e0f12;border-radius:10px"></canvas>
+        <div class="grid-data" id="live" style="margin-top:10px"></div>
+      </div>
+
+      <div class="panel" id="p-comb">
+        <div class="row" style="justify-content:space-between">
+          <div class="seg" id="cylSel"><button data-c="0" class="on">Silindir 1</button><button data-c="1">2</button><button data-c="2">3</button><button data-c="3">4</button></div>
+          <div class="seg" id="pvMode"><button data-m="lin" class="on">p–V</button><button data-m="log">log p–log V</button></div>
+        </div>
+        <h3 style="margin-top:12px">Silindir basıncı ve ısı yayılımı — krank açısına göre</h3>
+        <canvas id="cvP" style="aspect-ratio:1000/470;background:#0e0f12;border-radius:10px"></canvas>
+        <h3>İndikatör diyagramı</h3>
+        <canvas id="cvPV" style="aspect-ratio:1000/470;background:#0e0f12;border-radius:10px"></canvas>
+        <div class="kpis" id="combK"></div>
+        <p class="note">Tek bölgeli termodinamik model: emme supabı kapanmasından egzoz açılışına kadar 0,5° adımla çözülür. Pilot + ana enjeksiyon, Livengood–Wu integrali ile tutuşma gecikmesi (Watson korelasyonu), çift Wiebe ısı yayılımı (ön karışımlı + difüzyon), Woschni duvar ısı kaybı, sıcaklığa bağlı izantropik üs ve segman kaçağı dahildir. Kesikli çizgi, aynı şarjla yakıtsız (motorlanmış) basınçtır.</p>
+      </div>
+
+      <div class="panel" id="p-perf">
+        <canvas id="cvPerf" style="aspect-ratio:1000/520;background:#0e0f12;border-radius:10px"></canvas>
+        <div class="kpis" id="perfK"></div>
+        <p class="note">Tam yük eğrisi, ECU yakıt haritasının hedefidir. Turbo gecikmesi, duman limiti, sıcaklık ve arızalar yüzünden anlık çalışma noktası bu eğrinin altında kalabilir. 0–100 km/s ölçümü araç duruştayken 1. viteste kalkışla başlar.</p>
+      </div>
+
+      <div class="panel" id="p-air">
+        <div class="scrollx"><canvas id="cvAir" style="aspect-ratio:1000/440;background:#0e0f12;border-radius:10px"></canvas></div><div class="swipe">← Şemayı yana kaydırın →</div>
+        <p class="note">VGT kanatçıkları ECU tarafından PI kontrolle şarj basıncı hedefine göre ayarlanır. Turbo devri türbin–kompresör güç dengesinden ve rotor ataletinden hesaplanır, bu yüzden turbo gecikmesi kendiliğinden oluşur. EGR soğuk motorda ve tam yükte kapalıdır.</p>
+      </div>
+
+      <div class="panel" id="p-diag">
+        <h3>Arıza simülasyonu</h3>
+        <div class="faults" id="faults"></div>
+        <h3>Hata kodları (DTC)</h3>
+        <div class="row" style="margin-bottom:8px">
+          <button class="btn" id="bClr">Hata kodlarını sil</button>
+          <button class="btn" id="bComp">Kompresyon testi</button>
+          <button class="btn" id="bRegen">DPF zorlamalı rejenerasyon</button>
+        </div>
+        <div id="dtcBox"></div>
+        <h3>Rölanti silindir dengesi — enjektör düzeltmeleri</h3>
+        <div class="bars" id="balBars"></div>
+        <p class="note">ECU rölantide silindirlerin krank ivmesi katkısını karşılaştırır ve her enjektörün miktarını ±3 mg/strok sınırında düzeltir. Düzeltme sınıra dayanırsa silindir katkı hatası kaydedilir. Ölçülen etki aynı olduğu için enjektör arızası ile kompresyon kaybı bu testte birbirinden ayrılamaz. Ayırt etmek için kompresyon testi yapılır.</p>
+        <h3>Kompresyon testi sonucu</h3>
+        <div class="bars" id="compBars"></div>
+        <p class="note" id="compNote">Kontak açık ve motor dururken testi başlatın: enjeksiyon kesilir, marş 4 saniye çevrilir ve her silindirin tepe basıncı ölçülür.</p>
+      </div>
+
+      <div class="panel" id="p-spec">
+        <table class="spec" id="specT"></table>
+        <p class="note">Değerler model yılına ve motor koduna göre değişebilir. Servis işlemlerinde üretici dokümantasyonunu esas alın. Simülasyondaki kalibrasyon haritaları (avans, ray basıncı, şarj hedefi, EGR) gerçekçi tipik değerlere göre hazırlanmıştır, üretici verisi değildir. Tam yük yakıt miktarları ise başlangıçta, hedef tork eğrisini veren değerler olarak yanma modelinden geri hesaplanır.</p>
+      </div>
+    </section>
+  </div>
+</main>
+
+<div class="ctrl">
+  <div class="ctrl-in">
+    <div class="keyb">
+      <button class="kbtn" id="kKey">KONTAK<small>KAPALI</small></button>
+      <button class="kbtn" id="kStart">MARŞ<small>basılı tut</small></button>
+    </div>
+    <div class="gears" id="gears">
+      <button data-g="1">1</button><button data-g="3">3</button><button data-g="5">5</button><button data-g="0" class="on">N</button>
+      <button data-g="2">2</button><button data-g="4">4</button><button data-g="-1">R</button><button data-g="0" aria-hidden="true" style="visibility:hidden"></button>
+    </div>
+    <div class="pedals">
+      <div class="pedal cl" id="pCl"><em>0%</em><i></i><span>DEBRİYAJ</span></div>
+      <div class="pedal br" id="pBr"><em>0%</em><i></i><span>FREN</span></div>
+      <div class="pedal" id="pGas"><em>0%</em><i></i><span>GAZ</span></div>
+    </div>
+  </div>
+</div>
+<div class="toast" id="toast"></div>
+
+<script src="motor-sim.js"></script>
+<script>
+'use strict';
+const K = window.K9K, S = K.createSim();
+const { clamp, lerp } = K;
+const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
+const DEG = Math.PI / 180;
+const C2K = 273.15;
+const fmt = (x, d = 0) => (x == null || !isFinite(x)) ? '—' : x.toLocaleString('tr-TR', { minimumFractionDigits: d, maximumFractionDigits: d });
+
+/* ============ Kanvas yardımcıları ============ */
+const CV = {};
+let FS = 1;
+const F = s => FS === 1 ? s : s.replace(/(\d+(?:\.\d+)?)px/, (m, n) => (n * FS).toFixed(1) + 'px');
+function setup(id, vw, vh, fsMax = 2.2) {
+  const cv = $(id); const ctx = cv.getContext('2d');
+  const o = CV[id] = { cv, ctx, vw, vh, k: 1, fs: 1 };
+  const fit = () => { const dpr = Math.min(2, window.devicePixelRatio || 1); const w = cv.clientWidth || 300; cv.width = Math.round(w * dpr); cv.height = Math.round(w * vh / vw * dpr); o.k = cv.width / vw; o.fs = clamp(vw / w * 0.95, 1, fsMax); };
+  fit(); new ResizeObserver(fit).observe(cv);
+  return o;
+}
+function begin(o) { FS = o.fs; const c = o.ctx; c.setTransform(1, 0, 0, 1, 0, 0); c.clearRect(0, 0, o.cv.width, o.cv.height); c.setTransform(o.k, 0, 0, o.k, 0, 0); return c; }
+function rr(c, x, y, w, h, r) { c.beginPath(); c.roundRect ? c.roundRect(x, y, w, h, r) : c.rect(x, y, w, h); }
+function cmap(stops, v) { // stops [[v,[r,g,b]],...]
+  if (v <= stops[0][0]) return stops[0][1];
+  for (let i = 1; i < stops.length; i++) if (v <= stops[i][0]) { const a = stops[i - 1], b = stops[i], t = (v - a[0]) / (b[0] - a[0]); return [0, 1, 2].map(j => a[1][j] + (b[1][j] - a[1][j]) * t); }
+  return stops[stops.length - 1][1];
+}
+const rgb = (c, a = 1) => `rgba(${c[0] | 0},${c[1] | 0},${c[2] | 0},${a})`;
+const T_STOPS = [[280, [40, 90, 190]], [600, [70, 80, 180]], [850, [125, 70, 175]], [1100, [190, 55, 50]], [1500, [240, 120, 25]], [1950, [255, 205, 70]], [2400, [255, 245, 210]]];
+
+/* ============ Motor kesiti ============ */
+const E = { mm: 1.7, deck: 200, yc: 569, cx: [282.5, 427.5, 572.5, 717.5] };
+E.r = 40.25 * E.mm; E.l = 133.75 * E.mm; E.ch = 42 * E.mm; E.bw = 76 * E.mm; E.pist = 66 * E.mm;
+const eng = setup('#cvEng', 1000, 690, 1.75);
+let visTheta = 0, slow = 0.1;
+const mod = (a, n) => ((a % n) + n) % n;
+function pinY(a) { const t = a * DEG, s = Math.sin(t); return E.yc - (E.r * Math.cos(t) + Math.sqrt(E.l * E.l - E.r * E.r * s * s)); }
+function lift(a, o, c, L) { if (a < o || a > c) return 0; const x = (a - o) / (c - o); return L * Math.pow(Math.sin(Math.PI * x), 2); }
+function strokeName(a) { return a < 180 ? 'İŞ' : a < 360 ? 'EGZOZ' : a < 540 ? 'EMME' : 'SIKIŞTIRMA'; }
+function gasAt(k, a) {
+  const A = S.arr[k];
+  if (a <= 180) { const i = 180 + a, i0 = Math.floor(i), f = i - i0, i1 = Math.min(360, i0 + 1); return { p: A.p[i0] + (A.p[i1] - A.p[i0]) * f, T: A.T[i0] + (A.T[i1] - A.T[i0]) * f, hrr: A.hrr[i0], ph: 'w' }; }
+  if (a < 360) return { p: S.p3, T: S.T3, hrr: 0, ph: 'e' };
+  if (a < 540) return { p: S.p3 * (a < 375 ? 1 : 0) + (S.boost * 1e5 + 101325) * (a < 375 ? 0 : 1), T: S.Tchg || 300, hrr: 0, ph: 'i' };
+  const i = a - 540, i0 = Math.floor(i), f = i - i0, i1 = Math.min(360, i0 + 1);
+  return { p: A.p[i0] + (A.p[i1] - A.p[i0]) * f, T: A.T[i0] + (A.T[i1] - A.T[i0]) * f, hrr: A.hrr[i0], ph: 'c' };
+}
+function beltPath(c, P) { // P: [{x,y,r}] saat yönünde dış sarım
+  const n = P.length, pts = [];
+  for (let i = 0; i < n; i++) {
+    const a = P[i], b = P[(i + 1) % n];
+    const dx = b.x - a.x, dy = b.y - a.y, L = Math.hypot(dx, dy), th = Math.atan2(dy, dx), al = Math.acos((a.r - b.r) / L);
+    const ang = th - al; // sol taraf
+    pts.push([a.x + a.r * Math.cos(ang), a.y + a.r * Math.sin(ang), b.x + b.r * Math.cos(ang), b.y + b.r * Math.sin(ang), ang]);
+  }
+  c.beginPath();
+  for (let i = 0; i < n; i++) {
+    const s = pts[i], prev = pts[(i - 1 + n) % n], p = P[i];
+    if (i === 0) c.moveTo(prev[2], prev[3]);
+    c.arc(p.x, p.y, p.r, prev[4], s[4], false);
+    c.lineTo(s[2], s[3]);
+  }
+  c.closePath();
+}
+function pulley(c, x, y, r, rot, teeth) {
+  const g = c.createRadialGradient(x - r * .3, y - r * .3, r * .1, x, y, r);
+  g.addColorStop(0, '#6b6f78'); g.addColorStop(1, '#2b2e34');
+  c.fillStyle = g; c.beginPath(); c.arc(x, y, r, 0, 7); c.fill();
+  c.strokeStyle = '#15161a'; c.lineWidth = 2; c.stroke();
+  c.save(); c.translate(x, y); c.rotate(rot);
+  c.strokeStyle = '#1b1d21'; c.lineWidth = 3;
+  for (let i = 0; i < teeth; i++) { const a = i / teeth * Math.PI * 2; c.beginPath(); c.moveTo(Math.cos(a) * r * .35, Math.sin(a) * r * .35); c.lineTo(Math.cos(a) * r * .78, Math.sin(a) * r * .78); c.stroke(); }
+  c.fillStyle = '#d3202a'; c.beginPath(); c.arc(0, -r * .82, 3, 0, 7); c.fill(); // zaman işareti
+  c.fillStyle = '#16171a'; c.beginPath(); c.arc(0, 0, r * .22, 0, 7); c.fill();
+  c.restore();
+}
+function drawEngine() {
+  const c = begin(eng);
+  const th = visTheta, run = S.rpm > 50;
+  // titreşim
+  const shake = run ? (S.running ? 0.6 + S.ripple * 0.05 : 1.5) * (slow < 1 ? 1 : 0.4) : 0;
+  const sx = Math.sin(th * DEG * 2) * shake, sy = Math.cos(th * DEG * 2 + 1) * shake * 0.6;
+  c.save(); c.translate(sx, sy);
+
+  /* --- Zaman kayışı tahriki (sol) --- */
+  const crankP = { x: 95, y: E.yc, r: 26 }, camP = { x: 115, y: 92, r: 52 }, pumpP = { x: 52, y: 300, r: 30 }, tens = { x: 150, y: 430, r: 13 };
+  c.save();
+  beltPath(c, [camP, tens, crankP, pumpP]);
+  c.strokeStyle = '#26282d'; c.lineWidth = 10; c.stroke();
+  c.setLineDash([3, 4]); c.lineDashOffset = -th * DEG * crankP.r; c.strokeStyle = '#4a4d55'; c.lineWidth = 7; c.stroke(); c.setLineDash([]);
+  c.restore();
+  pulley(c, camP.x, camP.y, camP.r, th * DEG / 2, 6);
+  pulley(c, crankP.x, crankP.y, crankP.r, th * DEG, 5);
+  pulley(c, pumpP.x, pumpP.y, pumpP.r, th * DEG * 26 / 30, 5);
+  pulley(c, tens.x, tens.y, tens.r, th * DEG * 2, 3);
+  c.fillStyle = '#8d929b'; c.font = F('600 12px Archivo'); c.textAlign = 'center';
+  c.fillText('Eksantrik', camP.x, camP.y + camP.r + 16); c.fillText('YB pompası', pumpP.x, pumpP.y + pumpP.r + 15); c.fillText('Krank', crankP.x, crankP.y + crankP.r + 15);
+
+  /* --- Common rail ve yüksek basınç hattı --- */
+  const railC = cmap([[0, [70, 72, 80]], [300, [90, 120, 160]], [900, [200, 160, 60]], [1600, [240, 90, 40]]], S.rail);
+  c.strokeStyle = rgb(railC); c.lineWidth = 4;
+  c.beginPath(); c.moveTo(pumpP.x + 20, pumpP.y - 22); c.bezierCurveTo(80, 160, 150, 40, 215, 40); c.stroke();
+  rr(c, 210, 30, 560, 20, 10); const rg = c.createLinearGradient(0, 30, 0, 50); rg.addColorStop(0, '#9aa0aa'); rg.addColorStop(.5, rgb(railC)); rg.addColorStop(1, '#3a3d44');
+  c.fillStyle = rg; c.fill(); c.strokeStyle = '#111'; c.lineWidth = 1.5; c.stroke();
+  rr(c, 770, 33, 26, 14, 4); c.fillStyle = '#2b2e35'; c.fill(); // ray basınç sensörü
+  c.fillStyle = '#e8e4da'; c.font = F('700 13px JetBrains Mono'); c.textAlign = 'left';
+  c.fillText(fmt(S.rail) + ' bar', 802, 32 + 14 * FS);
+  c.font = F('600 11px Archivo'); c.fillStyle = '#8d929b'; c.fillText('Ray basıncı', 802, 26);
+
+  /* --- Blok ve kafa gövdesi --- */
+  const bg = c.createLinearGradient(0, 100, 0, 620); bg.addColorStop(0, '#454953'); bg.addColorStop(.25, '#373a42'); bg.addColorStop(1, '#25272c');
+  c.fillStyle = bg;
+  rr(c, 196, 104, 608, 97, 8); c.fill();                // silindir kapağı
+  rr(c, 196, 203, 608, 280, 4); c.fill();               // blok
+  rr(c, 196, 483, 608, 125, 4); c.fillStyle = '#202227'; c.fill(); // karter
+  // kapak contası
+  c.fillStyle = '#9b8a5a'; c.fillRect(196, 200, 608, 3);
+  // su ceketi (sıcaklık rengi)
+  const wc = cmap([[0, [40, 110, 220]], [60, [60, 150, 200]], [90, [210, 160, 60]], [110, [230, 60, 40]]], S.Tcool - C2K);
+  c.fillStyle = rgb(wc, .55);
+  for (let i = 0; i <= 4; i++) { const x = i === 0 ? 205 : i === 4 ? 787 : (E.cx[i - 1] + E.cx[i]) / 2 - 5; rr(c, x, 215, 10, 200, 5); c.fill(); }
+  rr(c, 210, 175, 580, 9, 4); c.fill();
+  // yağ karteri
+  const oy = 652 - 22;
+  rr(c, 230, 610, 540, 54, 10); c.fillStyle = '#2a2c31'; c.fill();
+  c.fillStyle = 'rgba(150,110,30,.55)'; c.fillRect(234, oy, 532, 664 - oy - 4);
+
+
+  /* --- Eksantrik mili --- */
+  c.strokeStyle = '#575b64'; c.lineWidth = 12; c.beginPath(); c.moveTo(camP.x, 92); c.lineTo(790, 92); c.stroke();
+  c.strokeStyle = '#7b7f88'; c.lineWidth = 2; c.beginPath(); c.moveTo(camP.x, 88); c.lineTo(790, 88); c.stroke();
+
+  /* --- Silindirler --- */
+  let maxH = 1; for (let k = 0; k < 4; k++) for (let i = 150; i < 300; i++) if (S.arr[k].hrr[i] > maxH) maxH = S.arr[k].hrr[i];
+  for (let k = 0; k < 4; k++) {
+    const cx = E.cx[k], a = mod(th - K.FIRE[k], 720);
+    const py = pinY(a), crown = py - E.ch, xL = cx - E.bw / 2, xR = cx + E.bw / 2;
+    const g = gasAt(k, a);
+    // gaz rengi
+    let col;
+    if (g.ph === 'i') col = [lerp(58, 110, S.egr * 2), lerp(123, 110, S.egr * 2), lerp(213, 120, S.egr * 2)];
+    else if (g.ph === 'e') { const d = clamp(S.fsn / 3, 0, 1); col = [lerp(120, 40, d), lerp(105, 38, d), lerp(92, 36, d)]; }
+    else col = cmap(T_STOPS, g.T);
+    // silindir gömleği iç
+    c.fillStyle = '#141519'; c.fillRect(xL, 203, E.bw, 280);
+    c.fillStyle = rgb(col, .92); c.fillRect(xL, 201, E.bw, crown - 201 + 2);
+    // yanma alevi
+    if (g.ph === 'w' && g.hrr > 0.5) {
+      const it = clamp(g.hrr / maxH, 0, 1);
+      const fg = c.createRadialGradient(cx, crown - 6, 2, cx, crown - 6, E.bw * .7);
+      fg.addColorStop(0, `rgba(255,250,220,${.9 * it})`); fg.addColorStop(.4, `rgba(255,170,40,${.7 * it})`); fg.addColorStop(1, 'rgba(255,90,0,0)');
+      c.fillStyle = fg; c.fillRect(xL, 201, E.bw, crown - 201);
+    }
+    // gömlek kenarları
+    c.fillStyle = '#5a5e67'; c.fillRect(xL - 4, 203, 4, 270); c.fillRect(xR, 203, 4, 270);
+
+    /* piston */
+    const pg = c.createLinearGradient(xL, 0, xR, 0); pg.addColorStop(0, '#6c7079'); pg.addColorStop(.45, '#c9ccd2'); pg.addColorStop(1, '#5d6168');
+    c.fillStyle = pg; rr(c, xL + 1, crown, E.bw - 2, E.pist, 4); c.fill();
+    // re-entrant yanma odası (bowl)
+    c.fillStyle = rgb(col, .95); c.beginPath(); c.moveTo(cx - 36, crown); c.quadraticCurveTo(cx - 44, crown + 26, cx - 12, crown + 26); c.lineTo(cx, crown + 16); c.lineTo(cx + 12, crown + 26); c.quadraticCurveTo(cx + 44, crown + 26, cx + 36, crown); c.closePath(); c.fill();
+    c.strokeStyle = '#3c3f46'; c.lineWidth = 1.2; c.stroke();
+    // segmanlar
+    c.strokeStyle = '#2b2d33'; c.lineWidth = 2;
+    for (const yy of [crown + 30, crown + 37, crown + 44]) { c.beginPath(); c.moveTo(xL + 1, yy); c.lineTo(xL + 9, yy); c.moveTo(xR - 9, yy); c.lineTo(xR - 1, yy); c.stroke(); }
+    // piston pimi
+    c.fillStyle = '#2b2d33'; c.beginPath(); c.arc(cx, py, 11, 0, 7); c.fill(); c.fillStyle = '#8a8e96'; c.beginPath(); c.arc(cx, py, 6, 0, 7); c.fill();
+
+    /* biyel (boyuna kesitte izdüşüm) ve krank */
+    const ty = E.yc - E.r * Math.cos(a * DEG), depth = Math.sin(a * DEG);
+    const rodC = Math.round(150 + 50 * depth);
+    c.fillStyle = `rgb(${rodC},${rodC + 4},${rodC + 12})`;
+    c.beginPath(); c.moveTo(cx - 9, py); c.lineTo(cx + 9, py); c.lineTo(cx + 15, ty); c.lineTo(cx - 15, ty); c.closePath(); c.fill();
+    c.strokeStyle = 'rgba(0,0,0,.35)'; c.lineWidth = 1; c.beginPath(); c.moveTo(cx, py + 14); c.lineTo(cx, ty - 18); c.stroke();
+    // krank kolları + karşı ağırlık
+    const cw = E.yc + E.r * 1.05 * Math.cos(a * DEG);
+    const webC = Math.round(95 + 45 * -depth);
+    c.fillStyle = `rgb(${webC},${webC + 3},${webC + 10})`;
+    for (const off of [-30, 30]) {
+      const yTop = Math.min(ty, cw) - 24, yBot = Math.max(ty, cw) + 24;
+      rr(c, cx + off - 9, yTop, 18, yBot - yTop, 9); c.fill();
+    }
+    // biyel kolu büyük ucu (krank muylusu)
+    c.fillStyle = '#3a3d44'; rr(c, cx - 24, ty - 16, 48, 32, 10); c.fill();
+    c.fillStyle = '#b8bcc4'; c.beginPath(); c.ellipse(cx, ty, 18, 11, 0, 0, 7); c.fill();
+
+    /* supaplar: emme (sol), egzoz (sağ) */
+    const Li = lift(a, S.VALVE.IVO, S.VALVE.IVC, S.VALVE.LI) * E.mm, Le = lift(a, S.VALVE.EVO, S.VALVE.EVC, S.VALVE.LE) * E.mm;
+    for (const [vx, L, ex] of [[cx - 33, Li, false], [cx + 33, Le, true]]) {
+      const vy = 199 + L;
+      // supap oturma kanalı (port)
+      c.fillStyle = ex ? 'rgba(120,90,70,.5)' : 'rgba(60,110,190,.45)';
+      rr(c, vx - 18, 150, 36, 46, 8); c.fill();
+      if (L > 0.5) { c.fillStyle = ex ? 'rgba(160,120,90,.75)' : 'rgba(100,170,255,.75)'; c.beginPath(); c.moveTo(vx - 20, 199); c.lineTo(vx + 20, 199); c.lineTo(vx + 24, vy + 3); c.lineTo(vx - 24, vy + 3); c.fill(); }
+      // stem
+      c.fillStyle = '#9da2aa'; c.fillRect(vx - 3, 112 + L, 6, vy - 112 - L);
+      // tabla
+      c.fillStyle = ex ? '#b39a7a' : '#a9b6c8';
+      c.beginPath(); c.moveTo(vx - 3, vy - 10); c.lineTo(vx - 21, vy - 1); c.lineTo(vx - 21, vy + 2); c.lineTo(vx + 21, vy + 2); c.lineTo(vx + 21, vy - 1); c.lineTo(vx + 3, vy - 10); c.fill();
+      // yay
+      c.strokeStyle = '#c9a24a'; c.lineWidth = 2; c.beginPath();
+      const ys = 118 + L, ye = 148, nC = 6;
+      for (let i = 0; i <= nC * 2; i++) { const yy = ys + (ye - ys) * i / (nC * 2); c.lineTo(vx + (i % 2 ? 11 : -11), yy); } c.stroke();
+      // kova itici + kam
+      c.fillStyle = '#6e737c'; rr(c, vx - 13, 104 + L, 26, 12, 3); c.fill();
+      // kam lobu: temel daire + burun (izdüşümde aşağı uzar)
+      const cg = c.createLinearGradient(vx - 14, 0, vx + 14, 0); cg.addColorStop(0, '#5d6168'); cg.addColorStop(.5, '#b4b9c1'); cg.addColorStop(1, '#5d6168');
+      c.fillStyle = cg; c.beginPath(); c.ellipse(vx, 92 + L / 2, 14, 16 + L / 2, 0, 0, 7); c.fill();
+      c.strokeStyle = '#2a2c31'; c.lineWidth = 1; c.stroke();
+    }
+
+    /* enjektör */
+    const injX = cx;
+    c.strokeStyle = rgb(railC, .9); c.lineWidth = 3; c.beginPath(); c.moveTo(injX, 50); c.lineTo(injX, 62); c.stroke();
+    const ig = c.createLinearGradient(injX - 8, 0, injX + 8, 0); ig.addColorStop(0, '#4c5058'); ig.addColorStop(.5, '#a4a9b2'); ig.addColorStop(1, '#3e4147');
+    c.fillStyle = ig; rr(c, injX - 8, 62, 16, 70, 4); c.fill();
+    c.fillStyle = '#1f2125'; rr(c, injX - 12, 70, 24, 14, 3); c.fill(); // konnektör
+    c.fillStyle = '#8e939b'; c.fillRect(injX - 4, 132, 8, 70);
+    // kızdırma bujisi
+    const gpC = cmap([[20, [70, 70, 75]], [500, [140, 40, 20]], [800, [255, 90, 20]], [1050, [255, 210, 120]]], S.Tgp);
+    c.strokeStyle = '#7d828b'; c.lineWidth = 5; c.beginPath(); c.moveTo(cx + 15, 120); c.lineTo(cx + 15, 196); c.stroke();
+    c.strokeStyle = rgb(gpC); c.lineWidth = 4; c.beginPath(); c.moveTo(cx + 15, 196); c.lineTo(cx + 15, 206); c.stroke();
+    if (S.Tgp > 600) { c.fillStyle = rgb(gpC, .25); c.beginPath(); c.arc(cx + 15, 204, 12, 0, 7); c.fill(); }
+    // püskürtme
+    const injWin = (st, dur) => { const d = mod(a - st, 720); return d >= 0 && d <= dur; };
+    const dps = Math.max(S.rpm, 1) * 6;
+    const mainDur = Math.max(5, S.injMs * dps / 1000), soiA = 720 - S.soi;
+    const sprays = [];
+    if (S.Qk[k] > 0.2) { sprays.push([soiA, mainDur, 1]); if (S.pilot > 0) sprays.push([soiA - 16, 3, .5]); }
+    if (S.post > 0) sprays.push([40, 6, .6]);
+    for (const [st, du, w] of sprays) if (injWin(st, du)) {
+      const t = mod(a - st, 720) / du, len = 20 + 50 * Math.min(1, t * 1.5);
+      c.save(); c.translate(cx, 205);
+      for (const ang of [-72, -52, 52, 72]) {
+        const ra = ang * DEG; const grd = c.createLinearGradient(0, 0, Math.sin(ra) * len, Math.cos(ra) * len);
+        grd.addColorStop(0, `rgba(200,245,255,${.95 * w})`); grd.addColorStop(1, 'rgba(160,230,255,0)');
+        c.fillStyle = grd; c.beginPath(); c.moveTo(0, 0); c.lineTo(Math.sin(ra - .12) * len, Math.cos(ra - .12) * len); c.lineTo(Math.sin(ra + .12) * len, Math.cos(ra + .12) * len); c.fill();
+      }
+      c.restore();
+    }
+    /* etiketler */
+    c.textAlign = 'center';
+    c.fillStyle = g.ph === 'w' ? '#ffb35a' : g.ph === 'c' ? '#b99bff' : g.ph === 'i' ? '#7fb8ff' : '#b5a898';
+    c.font = F('800 12px Archivo');
+    if (FS > 1.35) { c.fillText('S' + (k + 1), cx, 10 + 10 * FS); c.font = F('700 10px Archivo'); c.fillText(strokeName(a), cx, 12 + 21 * FS); }
+    else c.fillText('S' + (k + 1) + ' · ' + strokeName(a), cx, 16);
+    c.fillStyle = '#e8e4da'; c.font = F('600 12px JetBrains Mono');
+    c.fillText(fmt(g.p / 1e5, g.p > 1e6 ? 0 : 1) + ' bar', cx, 230 + Math.max(0, crown - 230) * 0);
+    c.fillStyle = '#8d929b'; c.font = F('600 11px JetBrains Mono'); c.fillText(fmt(g.T - C2K) + ' °C', cx, 232 + 13 * FS);
+  }
+  // ana yataklar
+  for (let i = 0; i <= 4; i++) { const x = i === 0 ? E.cx[0] - 72 : i === 4 ? E.cx[3] + 72 : (E.cx[i - 1] + E.cx[i]) / 2; c.fillStyle = '#4b4f57'; rr(c, x - 12, E.yc - 22, 24, 44, 5); c.fill(); c.fillStyle = '#9aa0a8'; c.beginPath(); c.ellipse(x, E.yc, 8, 14, 0, 0, 7); c.fill(); }
+  c.strokeStyle = '#6a6f78'; c.lineWidth = 8; c.beginPath(); c.moveTo(crankP.x, E.yc); c.lineTo(E.cx[0] - 84, E.yc); c.stroke();
+
+  /* --- Egzoz manifoldu ve turbo (sağ) --- */
+  const ex = cmap([[100, [80, 82, 88]], [450, [120, 70, 60]], [650, [200, 60, 30]], [850, [255, 120, 40]]], S.T3 - C2K);
+  c.fillStyle = rgb(ex); rr(c, 806, 150, 26, 60, 6); c.fill();
+  c.strokeStyle = rgb(ex); c.lineWidth = 16; c.beginPath(); c.moveTo(820, 180); c.quadraticCurveTo(870, 180, 880, 240); c.stroke();
+  const tx = 900, ty2 = 270;
+  c.fillStyle = rgb(ex); c.beginPath(); c.arc(tx, ty2, 44, 0, 7); c.fill();
+  c.fillStyle = '#1b1c20'; c.beginPath(); c.arc(tx, ty2, 32, 0, 7); c.fill();
+  turboAng += 0;
+  c.save(); c.translate(tx, ty2); c.rotate(turboAng);
+  c.strokeStyle = '#9da2aa'; c.lineWidth = 3;
+  for (let i = 0; i < 9; i++) { c.rotate(Math.PI * 2 / 9); c.beginPath(); c.moveTo(6, 0); c.quadraticCurveTo(18, 6, 29, 2); c.stroke(); }
+  c.restore();
+  c.fillStyle = '#c9ccd2'; c.beginPath(); c.arc(tx, ty2, 6, 0, 7); c.fill();
+  // VGT kanatçıkları
+  if (S.V.vgt) { c.strokeStyle = '#c9a24a'; c.lineWidth = 3; for (let i = 0; i < 10; i++) { const a = i / 10 * Math.PI * 2, rx = tx + Math.cos(a) * 38, ry = ty2 + Math.sin(a) * 38, o = a + Math.PI / 2 + (0.2 + S.vgt * 0.9); c.beginPath(); c.moveTo(rx - Math.cos(o) * 6, ry - Math.sin(o) * 6); c.lineTo(rx + Math.cos(o) * 6, ry + Math.sin(o) * 6); c.stroke(); } }
+  c.fillStyle = '#e8e4da'; c.font = F('700 12px JetBrains Mono'); c.textAlign = 'center';
+  c.fillText(fmt(S.Nt * 1000) + ' d/dk', tx, ty2 + 64);
+  c.fillStyle = '#8d929b'; c.font = F('600 11px Archivo'); c.fillText(FS > 1.35 ? (S.V.vgt ? 'VGT %' + fmt(S.vgt * 100) : 'WG %' + fmt(S.wg * 100)) : (S.V.vgt ? 'VGT türbin · %' + fmt(S.vgt * 100) + ' kapalı' : 'Türbin · wastegate %' + fmt(S.wg * 100)), tx, ty2 + 66 + 13 * FS);
+  c.fillText('Egzoz ' + fmt(S.T3s - C2K) + ' °C', tx, 140);
+  c.fillStyle = '#e8e4da'; c.font = F('700 12px JetBrains Mono'); c.fillText('Şarj ' + fmt(S.boost * 1000) + ' mbar', tx, 360 + 18 * FS);
+
+  // krank açısı göstergesi
+  c.fillStyle = '#8d929b'; c.font = F('600 11px Archivo'); c.textAlign = 'left';
+  c.fillText(FS > 1.35 ? 'Krank ' + fmt(mod(th, 720)) + '°' : 'Krank açısı ' + fmt(mod(th, 720)) + '° · S1 çevrim konumu', 204, 684);
+  c.textAlign = 'right'; c.fillText('Yağ ' + fmt(S.Toil - C2K) + ' °C · ' + fmt(S.oilP, 1) + ' bar', 800, 684);
+  c.restore();
+}
+let turboAng = 0;
+
+/* ============ Gösterge paneli ============ */
+const clu = setup('#cvCluster', 1000, 400, 1.35);
+let needleRpm = 0, needleV = 0;
+function dial(c, x, y, R, max, step, sub, val, red, label, unit, div) {
+  const a0 = 140 * DEG, a1 = 400 * DEG, ang = v => a0 + (a1 - a0) * clamp(v / max, 0, 1);
+  const g = c.createRadialGradient(x, y, R * .2, x, y, R * 1.05); g.addColorStop(0, '#15171b'); g.addColorStop(1, '#0a0b0d');
+  c.fillStyle = g; c.beginPath(); c.arc(x, y, R + 8, 0, 7); c.fill();
+  c.strokeStyle = '#2b2e35'; c.lineWidth = 3; c.stroke();
+  if (red) { c.strokeStyle = '#d3202a'; c.lineWidth = 10; c.beginPath(); c.arc(x, y, R - 8, ang(red), a1); c.stroke(); }
+  for (let v = 0; v <= max + 1e-6; v += sub) {
+    const a = ang(v), major = Math.abs(v / step - Math.round(v / step)) < 1e-6;
+    c.strokeStyle = red && v >= red ? '#ff4a4a' : '#d9d6cf'; c.lineWidth = major ? 3.5 : 1.5;
+    c.beginPath(); c.moveTo(x + Math.cos(a) * (R - (major ? 22 : 13)), y + Math.sin(a) * (R - (major ? 22 : 13))); c.lineTo(x + Math.cos(a) * (R - 3), y + Math.sin(a) * (R - 3)); c.stroke();
+    if (major && !(FS > 1.15 && max <= 200 && Math.round(v / step) % 2)) { c.fillStyle = '#eceae4'; c.font = F('20px Michroma'); c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText(String(Math.round(v / div)), x + Math.cos(a) * (R - 44), y + Math.sin(a) * (R - 44)); }
+  }
+  c.textBaseline = 'alphabetic';
+  c.fillStyle = '#8d929b'; c.font = F('700 13px Archivo'); c.textAlign = 'center'; c.fillText(label, x, y + R * .42); c.fillText(unit, x, y + R * .42 + 16);
+  const a = ang(val);
+  c.save(); c.shadowColor = '#ff2a2a'; c.shadowBlur = 12;
+  c.strokeStyle = '#ff3b30'; c.lineWidth = 4.5; c.beginPath(); c.moveTo(x - Math.cos(a) * 18, y - Math.sin(a) * 18); c.lineTo(x + Math.cos(a) * (R - 12), y + Math.sin(a) * (R - 12)); c.stroke();
+  c.restore();
+  c.fillStyle = '#26282e'; c.beginPath(); c.arc(x, y, 16, 0, 7); c.fill(); c.strokeStyle = '#4a4d55'; c.lineWidth = 2; c.stroke();
+}
+function hbar(c, x, y, w, h, f, col, lbl, txt) {
+  c.fillStyle = '#16181c'; rr(c, x, y, w, h, 3); c.fill();
+  c.fillStyle = col; rr(c, x, y, w * clamp(f, 0, 1), h, 3); c.fill();
+  c.fillStyle = '#9ba0a8'; c.font = F('600 12px Archivo'); c.textAlign = 'left'; c.fillText(lbl, x, y - 5);
+  c.textAlign = 'right'; c.fillStyle = '#e8e4da'; c.font = F('600 12px JetBrains Mono'); c.fillText(txt, x + w, y - 5);
+}
+function drawCluster() {
+  const c = begin(clu);
+  const lit = S.in.key > 0;
+  needleRpm += ((S.rpm + (S.running ? Math.sin(performance.now() / 23) * S.ripple * .5 : 0)) - needleRpm) * 0.35;
+  needleV += (Math.abs(S.v) * 3.6 - needleV) * 0.3;
+  dial(c, 200, 205, 178, 6000, 1000, 250, needleRpm, 4800, 'd/dk', '× 1000', 1000);
+  dial(c, 800, 205, 178, 200, 20, 10, needleV, 0, 'km/s', '', 1);
+  // orta ekran
+  c.fillStyle = '#050607'; rr(c, 400, 40, 200, 330, 14); c.fill(); c.strokeStyle = '#2a2d33'; c.lineWidth = 2; c.stroke();
+  if (lit) {
+    c.fillStyle = '#c9e7ff'; c.textAlign = 'center';
+    const g = S.in.gear; c.font = F('64px Michroma'); c.fillText(g === 0 ? 'N' : g < 0 ? 'R' : String(g), 500, 120);
+    const gsi = S.running && g > 0 && g < 5 && S.rpm > 2300 && S.in.pedal < 0.7 && S.locked;
+    if (gsi) { c.fillStyle = '#35d07f'; c.beginPath(); c.moveTo(560, 70); c.lineTo(580, 96); c.lineTo(540, 96); c.fill(); }
+    c.font = F('600 13px Archivo'); c.fillStyle = '#8fb3cf';
+    c.fillText(S.l100 != null ? fmt(Math.min(S.l100, 99.9), 1) + ' L/100 km' : fmt(S.fuelLh, 2) + ' L/s', 500, 152);
+    c.font = F('600 12px Archivo'); c.fillText('Dış ' + fmt(S.in.Tamb) + ' °C', 500, 172);
+    hbar(c, 420, 205, 160, 9, ((S.Tcool - C2K) - 40) / 90, (S.Tcool - C2K) > 112 ? '#ff3434' : '#4ea3ff', 'Su', fmt(S.Tcool - C2K) + '°');
+    hbar(c, 420, 245, 160, 9, S.boost / 1.6, '#c9a24a', 'Turbo', fmt(S.boost, 2) + ' bar');
+    if (S.V.dpf) hbar(c, 420, 285, 160, 9, S.soot, S.soot > 0.85 ? '#ffb21a' : '#7d8a99', 'DPF is', '%' + fmt(S.soot * 100));
+    c.font = F('600 12px JetBrains Mono'); c.fillStyle = '#8fb3cf'; c.textAlign = 'center';
+    c.fillText('Trip ' + fmt(S.dist / 1000, 2) + ' km · ' + fmt(S.fuelL, 2) + ' L', 500, 328);
+    if (S.limp) { c.fillStyle = '#ffb21a'; c.font = F('800 12px Archivo'); c.fillText('ACİL MOD: GÜÇ SINIRLI', 500, 352); }
+    else if (S.preheat > 0 && S.Tcool - C2K < 60) { c.fillStyle = '#ffb21a'; c.font = F('800 12px Archivo'); c.fillText('ÖN ISITMA… ' + fmt(S.preheat, 1) + ' s', 500, 352); }
+    else if (S.regenActive) { c.fillStyle = '#ffb21a'; c.font = F('800 12px Archivo'); c.fillText('DPF REJENERASYONU', 500, 352); }
+  } else { c.fillStyle = '#333'; c.font = F('600 13px Archivo'); c.textAlign = 'center'; c.fillText('Kontak kapalı', 500, 210); }
+}
+/* uyarı lambaları */
+const LAMPS = [
+  ['glow', 'y', '<path d="M5 12c1-3 2-3 3 0s2 3 3 0 2-3 3 0 2 3 3 0 2-3 3 0"/><path d="M4 7v10M20 7v10"/>', 'Kızdırma'],
+  ['oil', 'r', '<path d="M3 14h10l6-5 2 1-7 7H5l-2-3z"/><path d="M19 9l2-2M9 11V9h3"/>', 'Yağ basıncı'],
+  ['bat', 'r', '<rect x="3" y="7" width="18" height="12" rx="1"/><path d="M7 7V5h2v2M15 7V5h2v2M7 13h3M15 11.5v3M13.5 13h3"/>', 'Şarj'],
+  ['eng', 'y', '<path d="M4 10h2l2-2h6l2 2h2v2h2v4h-2v2h-4l-2 2H8l-2-2H4z"/>', 'Motor arıza (MIL)'],
+  ['temp', 'r', '<path d="M12 3v10"/><circle cx="12" cy="16" r="3"/><path d="M15 6h3M15 9h3M4 20c2-1 4 1 6 0s4 1 6 0 4 1 6 0"/>', 'Su sıcaklığı'],
+  ['dpf', 'y', '<rect x="4" y="7" width="16" height="10" rx="2"/><path d="M8 10v.01M12 12v.01M16 10v.01M10 14v.01M14 14v.01"/>', 'DPF'],
+  ['stop', 'r', '<path d="M8 3h8l5 5v8l-5 5H8l-5-5V8z"/><path d="M8 11h8M8 14h8"/>', 'STOP'],
+  ['fan', 'g', '<circle cx="12" cy="12" r="2"/><path d="M12 10c0-4 4-6 5-4s-2 4-5 4M14 12c4 0 6 4 4 5s-4-2-4-5M12 14c0 4-4 6-5 4s2-4 5-4M10 12c-4 0-6-4-4-5s4 2 4 5"/>', 'Fan'],
+];
+$('#lamps').innerHTML = LAMPS.map(([id, , svg, t]) => `<div class="lamp" id="L-${id}" title="${t}"><svg viewBox="0 0 24 24">${svg}</svg></div>`).join('');
+function lamps() {
+  const key = S.in.key > 0, run = S.running, Tc = S.Tcool - C2K;
+  const bulb = key && S.keyT < 2.5 && !run;
+  const set = (id, on, cls, blink) => { const e = $('#L-' + id); e.className = 'lamp' + (on ? ' ' + cls : '') + (on && blink ? ' blink' : ''); };
+  const mil = Object.values(S.dtc).some(d => d.active && d.mil);
+  set('glow', key && (S.preheat > 0 && Tc < 60 || bulb), 'y');
+  set('oil', key && (!run || S.oilP < 0.45) || bulb, 'r');
+  set('bat', key && !run || bulb, 'r');
+  set('eng', key && (mil || bulb), 'y');
+  set('temp', key && (Tc > 115 || bulb), 'r', Tc > 118);
+  set('dpf', key && S.V.dpf && (S.soot > 0.85 || S.regenActive || bulb), 'y', S.regenActive);
+  set('stop', key && (Tc > 118 || (run && S.oilP < 0.45) || bulb), 'r');
+  set('fan', key && S.fan, 'g');
+}
+
+/* ============ Canlı veri ============ */
+const LIVE = [
+  ['Motor', [
+    ['Motor devri', () => fmt(S.rpm), 'd/dk'],
+    ['Rölanti hedefi', () => fmt(S.idleT), 'd/dk'],
+    ['Pedal konumu', () => fmt(S.pedalF * 100), '%'],
+    ['Efektif tork', () => fmt(S.Tb), 'Nm'],
+    ['İndike tork', () => fmt(S.Ti), 'Nm'],
+    ['Sürtünme torku', () => fmt(S.Tfric, 1), 'Nm'],
+    ['Efektif güç', () => fmt(S.P, 1) + ' / ' + fmt(S.P * 1.3596), 'kW / BG'],
+    ['BMEP', () => fmt(S.Tb / 11.626, 2), 'bar'],
+    ['Motor yükü', () => fmt(clamp(S.Qcmd / Math.max(1, S.Qfull(S.rpm)), 0, 1) * 100), '%'],
+  ]],
+  ['Yakıt sistemi', [
+    ['Enjeksiyon miktarı', () => fmt(S.Qcmd, 1), 'mg/strok'],
+    ['Pilot enjeksiyon', () => fmt(S.pilot, 1), 'mg'],
+    ['Post enjeksiyon', () => fmt(S.post, 1), 'mg'],
+    ['Ana enjeksiyon süresi', () => fmt(S.injMs, 3), 'ms'],
+    ['Enjeksiyon avansı', () => fmt(S.soi, 1), '° ÜÖN önce'],
+    ['Ray basıncı', () => fmt(S.rail) + ' / ' + fmt(S.railT), 'bar ölç/hdf', () => S.railT - S.rail > 250 && S.running],
+    ['Yakıt tüketimi', () => fmt(S.fuelLh, 2), 'L/s'],
+    ['Anlık tüketim', () => S.l100 == null ? '—' : fmt(Math.min(S.l100, 99.9), 1), 'L/100 km'],
+    ['Duman limiti', () => S.smokeLim ? 'AKTİF' : 'pasif', '', () => S.smokeLim],
+  ]],
+  ['Hava sistemi', [
+    ['Hava debisi (MAF)', () => fmt(S.mafMg) + ' · ' + fmt(S.mair * 3600, 0), 'mg/str · kg/s'],
+    ['Şarj basıncı (mutlak)', () => fmt(1013 + S.boost * 1000) + ' / ' + fmt(1013 + S.boostT * 1000), 'mbar ölç/hdf', () => S.boostT - S.boost > 0.3 && S.rpm > 1700],
+    ['VGT konumu', () => S.V.vgt ? fmt(S.vgt * 100) : 'yok', '% kapalı'],
+    ['Turbo devri', () => fmt(S.Nt * 1000), 'd/dk'],
+    ['Kompresör çıkışı', () => fmt(S.T2 - C2K), '°C'],
+    ['Emme manifoldu', () => fmt(S.Tchg - C2K), '°C'],
+    ['EGR oranı', () => fmt(S.egr * 100, 1) + ' / ' + fmt(S.egrCmd * 100, 1), '% ger/hdf', () => S.egr - S.egrCmd > 0.15],
+    ['Lambda (λ)', () => S.lam > 20 ? '>20' : fmt(S.lam, 2), ''],
+  ]],
+  ['Egzoz sistemi', [
+    ['Egzoz (türbin önü)', () => fmt(S.T3s - C2K), '°C'],
+    ['Türbin önü basınç', () => fmt(S.p3 / 1e5, 2), 'bar mutlak'],
+    ['DPF giriş sıcaklığı', () => S.V.dpf ? fmt(S.Tdpf - C2K) : 'yok', '°C'],
+    ['DPF fark basıncı', () => S.V.dpf ? fmt((S.p4 - 101325) / 100) : '—', 'mbar'],
+    ['DPF is yükü', () => S.V.dpf ? fmt(S.soot * 100) + ' · ' + fmt(S.soot * 24, 1) : '—', '% · g (≈)', () => S.soot > 0.85 && S.V.dpf],
+    ['Duman (motor çıkışı)', () => fmt(S.fsn, 2), 'FSN'],
+    ['NOx (gösterge)', () => fmt(S.nox), 'ppm'],
+  ]],
+  ['Isıl & elektrik', [
+    ['Soğutma suyu', () => fmt(S.Tcool - C2K, 1), '°C', () => S.Tcool - C2K > 112],
+    ['Yağ sıcaklığı', () => fmt(S.Toil - C2K, 1), '°C'],
+    ['Yağ basıncı', () => fmt(S.oilP, 2), 'bar', () => S.running && S.oilP < 0.5],
+    ['Termostat açıklığı', () => fmt(S.thermo * 100), '%'],
+    ['Soğutma fanı', () => S.fan ? 'AÇIK' : 'kapalı', ''],
+    ['Akü gerilimi', () => fmt(S.vbat, 1), 'V'],
+    ['Kızdırma bujisi', () => fmt(S.Tgp), '°C'],
+  ]],
+  ['Silindir analizi', [
+    ['Tepe basınç (S1)', () => S.comb ? fmt(S.comb.pmax / 1e5) + ' @ ' + fmt(S.comb.apmax, 1) + '°' : '—', 'bar'],
+    ['IMEP S1/S2/S3/S4', () => S.imepK.map(x => fmt(x / 1e5, 1)).join(' · '), 'bar'],
+    ['Enjektör düzeltmeleri', () => S.bal.map(x => (x >= 0 ? '+' : '') + fmt(x, 1)).join(' '), 'mg', () => S.bal.some(b => Math.abs(b) > 2.6)],
+    ['Devir dalgalanması', () => '±' + fmt(S.ripple), 'd/dk', () => S.ripple > 25],
+    ['Tutuşma gecikmesi', () => S.comb ? fmt(S.comb.idMs, 2) : '—', 'ms'],
+    ['Tekleme sayacı', () => fmt(S.misfires), ''],
+  ]],
+];
+(function buildLive() {
+  const box = $('#live'); let h = '';
+  LIVE.forEach(([g, items], gi) => { h += `<div class="grp">${g}</div>`; items.forEach((it, i) => h += `<div class="d" id="ld${gi}_${i}"><span>${it[0]}</span><b>—<small></small></b></div>`); });
+  box.innerHTML = h;
+})();
+function updLive() {
+  LIVE.forEach(([, items], gi) => items.forEach((it, i) => {
+    const e = document.getElementById(`ld${gi}_${i}`); const v = it[1](); const b = e.firstElementChild.nextElementSibling;
+    b.innerHTML = v + (it[2] ? `<small>${it[2]}</small>` : ''); e.classList.toggle('alert', !!(it[3] && it[3]()));
+  }));
+}
+/* trend */
+const tr = setup('#cvTrend', 1000, 300);
+const TR = { n: 300, rpm: [], boost: [], rail: [], tq: [], t: 0 };
+const TRS = [['rpm', 'Devir', 5000, '#ff3b30', v => fmt(v) + ' d/dk'], ['boost', 'Şarj', 1.6, '#c9a24a', v => fmt(v, 2) + ' bar'], ['rail', 'Ray', 1700, '#4ea3ff', v => fmt(v) + ' bar'], ['tq', 'Tork', 260, '#35d07f', v => fmt(v) + ' Nm']];
+function sampleTrend() { for (const [k] of TRS) { const v = k === 'rpm' ? S.rpm : k === 'boost' ? S.boost : k === 'rail' ? S.rail : S.Tb; TR[k].push(v); if (TR[k].length > TR.n) TR[k].shift(); } }
+function drawTrend() {
+  const c = begin(tr), x0 = 10, x1 = 990, y0 = 22 + 24 * FS, y1 = 280;
+  c.strokeStyle = '#1f2227'; c.lineWidth = 1;
+  for (let i = 0; i <= 4; i++) { const y = y0 + (y1 - y0) * i / 4; c.beginPath(); c.moveTo(x0, y); c.lineTo(x1, y); c.stroke(); }
+  for (let i = 0; i <= 6; i++) { const x = x0 + (x1 - x0) * i / 6; c.beginPath(); c.moveTo(x, y0); c.lineTo(x, y1); c.stroke(); }
+  TRS.forEach(([k, lbl, max, col, f], j) => {
+    const a = TR[k]; c.strokeStyle = col; c.lineWidth = 1.2 + FS; c.beginPath();
+    a.forEach((v, i) => { const x = x1 - (a.length - 1 - i) * (x1 - x0) / (TR.n - 1), y = y1 - clamp(v / max, 0, 1.02) * (y1 - y0); i ? c.lineTo(x, y) : c.moveTo(x, y); }); c.stroke();
+    c.fillStyle = col; c.font = F('700 13px Archivo'); c.textAlign = 'left'; c.fillText(lbl + ' ' + f(a[a.length - 1] || 0), 14 + j * 245, 10 + 14 * FS);
+  });
+  c.fillStyle = '#666'; c.font = F('600 11px Archivo'); c.textAlign = 'right'; c.fillText('son 30 s', x1, y1 + 13);
+}
+
+/* ============ Yanma analizi ============ */
+const cp = setup('#cvP', 1000, 470), cpv = setup('#cvPV', 1000, 470);
+let cylSel = 0, pvLog = false;
+function axes(c, x0, y0, x1, y1, xs, ys, xl, yl, fx, fy) {
+  c.strokeStyle = '#22252b'; c.lineWidth = 1; c.fillStyle = '#7d828b'; c.font = F('600 11px JetBrains Mono');
+  for (const v of xs) { const x = fx(v); c.beginPath(); c.moveTo(x, y0); c.lineTo(x, y1); c.stroke(); c.textAlign = 'center'; c.fillText(String(v), x, y1 + 14 * FS); }
+  for (const v of ys) { const y = fy(v); c.beginPath(); c.moveTo(x0, y); c.lineTo(x1, y); c.stroke(); c.textAlign = 'right'; c.fillText(String(v), x0 - 6, y + 4); }
+  c.fillStyle = '#9ba0a8'; c.font = F('700 12px Archivo'); c.textAlign = 'center'; c.fillText(xl, (x0 + x1) / 2, y1 + 30 * FS);
+  c.save(); c.translate(x0 - 6 - 30 * FS, (y0 + y1) / 2); c.rotate(-Math.PI / 2); c.fillText(yl, 0, 0); c.restore();
+}
+function drawP() {
+  const c = begin(cp), A = S.arr[cylSel], M = S.motored, cy = S.cyl[cylSel] || {};
+  const x0 = 30 + 34 * FS, x1 = 970 - 34 * FS, y0 = 20, y1 = 440 - 22 * FS;
+  let pm = 20; for (let i = 0; i < 361; i++) pm = Math.max(pm, A.p[i] / 1e5, M.p[i] / 1e5);
+  const pMax = Math.ceil(pm * 1.15 / 20) * 20;
+  let hm = 5; for (let i = 0; i < 361; i++) hm = Math.max(hm, A.hrr[i]); const hMax = Math.ceil(hm * 1.2 / 5) * 5;
+  const fx = d => x0 + (d + 180) / 360 * (x1 - x0), fy = p => y1 - p / pMax * (y1 - y0), fh = h => y1 - h / hMax * (y1 - y0);
+  const ys = []; for (let v = 0; v <= pMax; v += pMax > 120 ? 40 : 20) ys.push(v);
+  axes(c, x0, y0, x1, y1, FS > 1.5 ? [-180, -90, 0, 90, 180] : [-180, -120, -60, 0, 60, 120, 180], ys, 'Krank açısı (° — 0 = ateşleme ÜÖN)', 'Basınç (bar)', fx, fy);
+  // enjeksiyon bantları
+  const dps = Math.max(S.rpm, 1) * 6;
+  if (S.Qk[cylSel] > 0.2) {
+    const s = -S.soi, d = Math.max(0.5, S.injMs * dps / 1000);
+    c.fillStyle = 'rgba(159,230,255,.18)'; c.fillRect(fx(s), y0, fx(s + d) - fx(s), y1 - y0);
+    c.fillStyle = '#9fe6ff'; c.font = F('700 11px Archivo'); c.textAlign = 'right'; c.fillText('Ana enj.', fx(s) - 3, y0 + 12 + 32 * FS);
+    if (S.pilot > 0) { c.fillStyle = 'rgba(159,230,255,.12)'; c.fillRect(fx(s - 16), y0, Math.max(2, fx(s - 15) - fx(s - 16)), y1 - y0); c.fillStyle = '#9fe6ff'; c.textAlign = 'right'; c.fillText('Pilot', fx(s - 16) - 3, y0 + 12 + 14 * FS); }
+    if (cy.socM != null) { c.strokeStyle = '#ffb35a'; c.setLineDash([2, 3]); c.beginPath(); c.moveTo(fx(cy.socM), y0); c.lineTo(fx(cy.socM), y1); c.stroke(); c.setLineDash([]); c.fillStyle = '#ffb35a'; c.textAlign = 'left'; c.fillText('Yanma başlangıcı', fx(cy.socM) + 3, y0 + 12 + 16 * FS); }
+  }
+  // ısı yayılımı
+  c.beginPath(); c.moveTo(fx(-180), y1); for (let i = 0; i <= 360; i++) c.lineTo(fx(i - 180), fh(Math.max(0, A.hrr[i]))); c.lineTo(fx(180), y1); c.closePath();
+  c.fillStyle = 'rgba(240,122,26,.28)'; c.fill();
+  // motorlanmış
+  c.strokeStyle = '#7d828b'; c.setLineDash([6, 5]); c.lineWidth = 1.6; c.beginPath(); for (let i = 0; i <= 360; i++) { const x = fx(i - 180), y = fy(M.p[i] / 1e5); i ? c.lineTo(x, y) : c.moveTo(x, y); } c.stroke(); c.setLineDash([]);
+  // basınç
+  c.strokeStyle = '#ff3b30'; c.lineWidth = 2.6; c.beginPath(); for (let i = 0; i <= 360; i++) { const x = fx(i - 180), y = fy(A.p[i] / 1e5); i ? c.lineTo(x, y) : c.moveTo(x, y); } c.stroke();
+  // sağ eksen
+  c.fillStyle = '#f07a1a'; c.font = F('600 11px JetBrains Mono'); c.textAlign = 'left';
+  for (let i = 0; i <= 4; i++) c.fillText(fmt(hMax * i / 4), x1 + 6, fh(hMax * i / 4) + 4);
+  c.save(); c.translate(x1 + 14 + 26 * FS, (y0 + y1) / 2); c.rotate(Math.PI / 2); c.textAlign = 'center'; c.font = F('700 12px Archivo'); c.fillText('Isı yayılım hızı (J/°)', 0, 0); c.restore();
+  // imleç
+  const a = mod(visTheta - K.FIRE[cylSel], 720), d = a <= 180 ? a : a >= 540 ? a - 720 : null;
+  if (d != null) { c.strokeStyle = 'rgba(255,255,255,.5)'; c.lineWidth = 1; c.beginPath(); c.moveTo(fx(d), y0); c.lineTo(fx(d), y1); c.stroke(); }
+  if (cy.pmax) { c.fillStyle = '#ff3b30'; c.beginPath(); c.arc(fx(cy.apmax), fy(cy.pmax / 1e5), 5, 0, 7); c.fill(); c.font = F('700 12px JetBrains Mono'); c.textAlign = 'left'; c.fillText(fmt(cy.pmax / 1e5) + ' bar', fx(cy.apmax) + 8, fy(cy.pmax / 1e5) - 6); }
+}
+function drawPV() {
+  const c = begin(cpv), A = S.arr[cylSel], M = S.motored, G = K.G, V = S.V;
+  const Vc = G.Vs / (V.cr - 1), vol = th => { const a = th * DEG, s = Math.sin(a); return Vc + G.A * (G.r + G.rod - G.r * Math.cos(a) - Math.sqrt(G.rod * G.rod - G.r * G.r * s * s)); };
+  const x0 = 30 + 34 * FS, x1 = 980, y0 = 20, y1 = 440 - 22 * FS, Vmax = (Vc + G.Vs) * 1e6;
+  let pm = 20; for (let i = 0; i < 361; i++) pm = Math.max(pm, A.p[i] / 1e5);
+  let fx, fy, xs, ys;
+  if (pvLog) {
+    const lv0 = Math.log10(Vc * 1e6 * 0.9), lv1 = Math.log10(Vmax * 1.05), lp0 = Math.log10(0.5), lp1 = Math.log10(Math.max(pm * 1.5, 60));
+    fx = v => x0 + (Math.log10(v) - lv0) / (lv1 - lv0) * (x1 - x0); fy = p => y1 - (Math.log10(Math.max(p, .3)) - lp0) / (lp1 - lp0) * (y1 - y0);
+    xs = [30, 50, 100, 200, 300].filter(v => v > Vc * 1e6 * .9); ys = [0.5, 1, 2, 5, 10, 20, 50, 100, 200].filter(p => Math.log10(p) <= lp1);
+  } else {
+    const pMax = Math.ceil(pm * 1.15 / 20) * 20;
+    fx = v => x0 + v / (Vmax * 1.05) * (x1 - x0); fy = p => y1 - p / pMax * (y1 - y0);
+    xs = FS > 1.5 ? [0, 100, 200, 300] : [0, 50, 100, 150, 200, 250, 300, 350]; ys = []; for (let v = 0; v <= pMax; v += pMax > 120 ? 40 : 20) ys.push(v);
+  }
+  axes(c, x0, y0, x1, y1, xs, ys, 'Silindir hacmi (cm³)', 'Basınç (bar)', fx, fy);
+  // pompalama döngüsü
+  const pe = S.p3 / 1e5, pi = (101325 + S.boost * 1e5) / 1e5;
+  c.strokeStyle = '#6d6258'; c.lineWidth = 2; c.beginPath(); c.moveTo(fx(Vmax), fy(pe)); c.lineTo(fx(Vc * 1e6), fy(pe)); c.stroke();
+  c.strokeStyle = '#3a7bd5'; c.beginPath(); c.moveTo(fx(Vc * 1e6), fy(pi)); c.lineTo(fx(Vmax), fy(pi)); c.stroke();
+  // motorlanmış
+  c.strokeStyle = '#7d828b'; c.setLineDash([6, 5]); c.lineWidth = 1.5; c.beginPath(); for (let i = 0; i <= 360; i++) { const x = fx(vol(i - 180) * 1e6), y = fy(M.p[i] / 1e5); i ? c.lineTo(x, y) : c.moveTo(x, y); } c.stroke(); c.setLineDash([]);
+  // gerçek, sıcaklık renkli
+  for (let i = 1; i <= 360; i++) {
+    c.strokeStyle = rgb(cmap(T_STOPS, A.T[i])); c.lineWidth = 3; c.beginPath();
+    c.moveTo(fx(vol(i - 181) * 1e6), fy(A.p[i - 1] / 1e5)); c.lineTo(fx(vol(i - 180) * 1e6), fy(A.p[i] / 1e5)); c.stroke();
+  }
+  const a = mod(visTheta - K.FIRE[cylSel], 720), d = a <= 180 ? a : a >= 540 ? a - 720 : null;
+  if (d != null) { const i = Math.round(d + 180); c.fillStyle = '#fff'; c.beginPath(); c.arc(fx(vol(d) * 1e6), fy(A.p[i] / 1e5), 5, 0, 7); c.fill(); }
+  c.fillStyle = '#9ba0a8'; c.font = F('600 12px Archivo'); c.textAlign = 'right';
+  c.fillText('Renk = gaz sıcaklığı · mavi: emme (' + fmt(pi, 2) + ' bar) · kahve: egzoz (' + fmt(pe, 2) + ' bar)', x1, y0 + 12);
+}
+function updCombK() {
+  const cy = S.cyl[cylSel] || {}, im = S.imepK[cylSel] / 1e5;
+  const qf = S.Qk[cylSel] * 42.8;
+  const eta = qf > 1 ? (S.imepK[cylSel] + (S.p3 - 101325 - S.boost * 1e5)) * K.G.Vs / qf : null;
+  const items = [
+    ['Tepe basınç', cy.pmax ? fmt(cy.pmax / 1e5) + ' bar' : '—'], ['Tepe konumu', cy.pmax ? fmt(cy.apmax, 1) + '° ÜÖN sonrası' : '—'],
+    ['Maks. dp/dθ', fmt(cy.dpmax, 1) + ' bar/°'], ['Maks. gaz sıcaklığı', fmt(cy.Tmax - C2K) + ' °C'],
+    ['Net IMEP', fmt(im, 2) + ' bar'], ['İndike verim', eta != null ? '%' + fmt(clamp(eta, 0, 0.6) * 100, 1) : '—'],
+    ['Tutuşma gecikmesi', cy.idMs ? fmt(cy.idMs, 2) + ' ms' : '—'], ['Ön karışım payı', '%' + fmt((cy.beta || 0) * 100)],
+    ['Difüzyon süresi', fmt(cy.Dd) + '°'], ['Yakıt / strok', fmt(S.Qk[cylSel], 1) + ' mg'],
+    ['Lambda', cy.lam > 20 ? '>20' : fmt(cy.lam, 2)], ['Durum', cy.misfire ? 'TEKLEME' : (S.Qk[cylSel] > 0.2 ? 'yanma' : 'yakıt yok')],
+  ];
+  $('#combK').innerHTML = items.map(([a, b]) => `<div class="d"><span>${a}</span><b>${b}</b></div>`).join('');
+}
+
+/* ============ Performans ============ */
+const pf = setup('#cvPerf', 1000, 520);
+const trail = [];
+function drawPerf() {
+  const c = begin(pf), V = S.V, x0 = 34 + 36 * FS, x1 = 960 - 40 * FS, y0 = 30, y1 = 490 - 22 * FS;
+  const tMax = Math.ceil(V.nm * 1.25 / 40) * 40, pMax = Math.ceil(V.kw * 1.3 / 20) * 20;
+  const fx = r => x0 + (r - 500) / 4500 * (x1 - x0), fy = t => y1 - t / tMax * (y1 - y0), fp = p => y1 - p / pMax * (y1 - y0);
+  const ys = []; for (let v = 0; v <= tMax; v += 40) ys.push(v);
+  axes(c, x0, y0, x1, y1, FS > 1.5 ? [1000, 2000, 3000, 4000, 5000] : [1000, 1500, 2000, 2500, 3000, 3500, 4000, 4500, 5000], ys, 'Motor devri (d/dk)', 'Tork (Nm)', fx, fy);
+  c.fillStyle = '#c9a24a'; c.font = F('600 11px JetBrains Mono'); c.textAlign = 'left';
+  for (let v = 0; v <= pMax; v += 20) c.fillText(v + ' kW', x1 + 6, fp(v) + 4);
+  c.fillStyle = 'rgba(211,32,42,.08)'; c.fillRect(fx(4600), y0, fx(5000) - fx(4600), y1 - y0);
+  c.strokeStyle = '#ff3b30'; c.lineWidth = 3; c.beginPath(); for (let r = 600; r <= 5000; r += 25) { const x = fx(r), y = fy(S.fullTorque(r)); r > 600 ? c.lineTo(x, y) : c.moveTo(x, y); } c.stroke();
+  c.strokeStyle = '#c9a24a'; c.lineWidth = 3; c.beginPath(); for (let r = 600; r <= 5000; r += 25) { const x = fx(r), y = fp(S.fullTorque(r) * r / 9549); r > 600 ? c.lineTo(x, y) : c.moveTo(x, y); } c.stroke();
+  c.font = F('700 13px Archivo'); c.fillStyle = '#ff3b30'; c.textAlign = 'left'; c.fillText('Tam yük torku', fx(800), fy(V.nm) - 10);
+  c.fillStyle = '#c9a24a'; c.fillText('Güç', fx(4050), fp(V.kw) - 10);
+  trail.push([S.rpm, S.Tb]); if (trail.length > 180) trail.shift();
+  trail.forEach(([r, t], i) => { c.fillStyle = `rgba(255,255,255,${i / trail.length * .35})`; c.beginPath(); c.arc(fx(r), fy(Math.max(0, t)), 2.5, 0, 7); c.fill(); });
+  if (S.rpm > 300) {
+    c.fillStyle = '#fff'; c.beginPath(); c.arc(fx(S.rpm), fy(Math.max(0, S.Tb)), 7, 0, 7); c.fill();
+    c.strokeStyle = '#ff3b30'; c.lineWidth = 2; c.stroke();
+    c.fillStyle = '#c9a24a'; c.beginPath(); c.arc(fx(S.rpm), fp(Math.max(0, S.P)), 5, 0, 7); c.fill();
+  }
+}
+function updPerfK() {
+  const V = S.V;
+  const it = [['Anlık tork', fmt(S.Tb) + ' Nm'], ['Anlık güç', fmt(S.P, 1) + ' kW · ' + fmt(S.P * 1.3596) + ' BG'], ['Katalog maks. güç', V.kw + ' kW @ 4000'], ['Katalog maks. tork', V.nm + ' Nm @ ' + V.rpmT],
+    ['Hız', fmt(Math.abs(S.v) * 3.6, 1) + ' km/s'], ['0–100 km/s (son)', S.t0_100 ? fmt(S.t0_100, 1) + ' s' : '—'], ['0–100 km/s (en iyi)', S.accelBest ? fmt(S.accelBest, 1) + ' s' : '—'],
+    ['Çekiş (tekerlek)', S.in.gear && S.locked ? fmt(S.Tb * Math.abs(S.VEH.gears[S.in.gear] * S.VEH.final) * S.VEH.eta / S.VEH.r) + ' N' : '—'], ['Araç kütlesi', fmt(S.VEH.mass + 75 + S.in.payload) + ' kg']];
+  $('#perfK').innerHTML = it.map(([a, b]) => `<div class="d"><span>${a}</span><b>${b}</b></div>`).join('');
+}
+
+/* ============ Hava–egzoz şeması ============ */
+const ap = setup('#cvAir', 1000, 440, 1.15);
+let flowOff = 0;
+function pipe(c, pts, col, w, flow) {
+  c.lineJoin = 'round'; c.lineCap = 'round';
+  c.strokeStyle = '#2a2d33'; c.lineWidth = w + 6; c.beginPath(); pts.forEach(([x, y], i) => i ? c.lineTo(x, y) : c.moveTo(x, y)); c.stroke();
+  c.strokeStyle = col; c.lineWidth = w; c.stroke();
+  if (flow > 0.001) { c.setLineDash([6, 14]); c.lineDashOffset = -flowOff * flow; c.strokeStyle = 'rgba(255,255,255,.55)'; c.lineWidth = 2.5; c.stroke(); c.setLineDash([]); }
+}
+function box(c, x, y, w, h, title, lines, col = '#23262c') {
+  c.fillStyle = col; rr(c, x, y, w, h, 9); c.fill(); c.strokeStyle = '#3a3d45'; c.lineWidth = 1.5; c.stroke();
+  c.fillStyle = '#eceae4'; c.font = F('800 12px Archivo'); c.textAlign = 'center'; c.fillText(title, x + w / 2, y + 17);
+  c.font = F('600 11.5px JetBrains Mono'); c.fillStyle = '#c9d4e0'; lines.forEach((l, i) => c.fillText(l, x + w / 2, y + 34 + i * 15));
+}
+const puffs = [];
+function drawAir() {
+  const c = begin(ap), f = S.mair / 0.08;
+  const Tcol = T => rgb(cmap([[250, [70, 130, 220]], [330, [90, 150, 210]], [420, [200, 150, 70]], [700, [230, 80, 40]], [1100, [255, 150, 60]]], T));
+  // borular
+  pipe(c, [[150, 62], [300, 62]], '#3a7bd5', 12, f);
+  pipe(c, [[360, 62], [470, 62], [470, 92]], '#3a7bd5', 12, f);
+  pipe(c, [[470, 160], [470, 200], [150, 200], [150, 330]], Tcol(S.T2), 12, f);
+  pipe(c, [[220, 330], [220, 300], [300, 300], [300, 270]], Tcol(S.Tic), 12, f);
+  pipe(c, [[700, 240], [760, 240], [760, 160], [640, 160], [640, 145]], Tcol(S.T3), 14, S.mexh / 0.08);
+  pipe(c, [[590, 128], [590, 70], [790, 70]], Tcol(S.T4), 14, S.mexh / 0.08);
+  pipe(c, [[950, 70], [985, 70], [985, 130]], Tcol(S.Tdoc || S.T4), 12, S.mexh / 0.08);
+  // EGR hattı
+  pipe(c, [[700, 300], [760, 300], [760, 390], [560, 390]], Tcol(Math.min(S.T3, 700)), 9, S.egr * 3);
+  pipe(c, [[420, 390], [300, 390], [300, 340]], Tcol(Math.min(S.T3, S.V.egrCool ? 410 : 560)), 9, S.egr * 3);
+  // bileşenler
+  box(c, 20, 35, 130, 55, 'Hava filtresi', ['ΔP ' + fmt((S.mair / 0.06) ** 2 * 6) + ' mbar']);
+  box(c, 300, 40, 60, 44, 'MAF', [fmt(S.mafMg) + ' mg']);
+  // turbo
+  const ct = [470, 128], tt = [640, 128];
+  c.strokeStyle = '#80858e'; c.lineWidth = 10; c.beginPath(); c.moveTo(ct[0], ct[1]); c.lineTo(tt[0], tt[1]); c.stroke();
+  for (const [p, col, lbl] of [[ct, '#5b84b8', 'Kompresör'], [tt, Tcol(S.T3), S.V.vgt ? 'VGT türbin' : 'Türbin']]) {
+    c.fillStyle = col; c.beginPath(); c.arc(p[0], p[1], 36, 0, 7); c.fill(); c.strokeStyle = '#1a1b1f'; c.lineWidth = 3; c.stroke();
+    c.save(); c.translate(p[0], p[1]); c.rotate(turboAng); c.strokeStyle = 'rgba(255,255,255,.7)'; c.lineWidth = 2.5;
+    for (let i = 0; i < 7; i++) { c.rotate(Math.PI * 2 / 7); c.beginPath(); c.moveTo(5, 0); c.quadraticCurveTo(15, 7, 25, 2); c.stroke(); } c.restore();
+    c.fillStyle = '#eceae4'; c.font = F('800 12px Archivo'); c.textAlign = 'center'; c.fillText(lbl, p[0], p[1] + 54);
+  }
+  c.font = F('600 11.5px JetBrains Mono'); c.fillStyle = '#c9d4e0'; c.textAlign = 'center';
+  c.fillText(fmt(S.Nt * 1000) + ' d/dk', 555, 112);
+  c.fillText('PR ' + fmt(1 + S.boost, 2) + ' · ' + fmt(S.T2 - C2K) + ' °C', ct[0] - 10, ct[1] + 70);
+  c.fillText(S.V.vgt ? 'Kanat %' + fmt(S.vgt * 100) + ' · ' + fmt(S.p3 / 1e5, 2) + ' bar' : 'WG %' + fmt(S.wg * 100) + ' · ' + fmt(S.p3 / 1e5, 2) + ' bar', tt[0] + 10, tt[1] + 70);
+  c.fillText('Pt ' + fmt(S.Pt / 1000, 1) + ' kW', 555, 150); c.fillText('Pc ' + fmt(S.Pc / 1000, 1) + ' kW', 555, 150 + 14 * FS);
+  box(c, 70, 330, 160, 58, 'Ara soğutucu', ['çıkış ' + fmt(S.Tic - C2K) + ' °C', 'giriş ' + fmt(S.T2 - C2K) + ' °C']);
+  if (S.faults.boostLeak) { c.fillStyle = '#ff6b6b'; c.font = F('800 12px Archivo'); c.textAlign = 'center'; c.fillText('⚠ KAÇAK', 150, 270); for (let i = 0; i < 6; i++) { c.strokeStyle = `rgba(200,220,255,${.5 - i * .07})`; c.beginPath(); c.arc(150, 262, 8 + i * 6 + (flowOff % 6), -2.2, -0.9); c.stroke(); } }
+  // emme manifoldu + motor + egzoz manifoldu
+  box(c, 270, 230, 70, 110, 'Emme', [fmt(1013 + S.boost * 1000), 'mbar', fmt(S.Tchg - C2K) + ' °C'], '#1f2a3a');
+  c.fillStyle = '#2b2e35'; rr(c, 350, 225, 300, 120, 12); c.fill(); c.strokeStyle = '#4a4d55'; c.stroke();
+  for (let k = 0; k < 4; k++) {
+    const a = mod(visTheta - K.FIRE[k], 720), g = gasAt(k, a); const col = g.ph === 'i' ? [58, 123, 213] : g.ph === 'e' ? [110, 98, 88] : cmap(T_STOPS, g.T);
+    c.fillStyle = rgb(col); c.beginPath(); c.arc(395 + k * 70, 275, 25, 0, 7); c.fill(); c.strokeStyle = '#111'; c.lineWidth = 2; c.stroke();
+    c.fillStyle = '#fff'; c.font = F('800 12px Archivo'); c.textAlign = 'center'; c.fillText(String(k + 1), 395 + k * 70, 279);
+  }
+  c.fillStyle = '#9ba0a8'; c.font = F('600 11.5px Archivo'); c.textAlign = 'center'; c.fillText('K9K · ' + fmt(S.rpm) + ' d/dk · λ ' + (S.lam > 20 ? '>20' : fmt(S.lam, 2)), 500, 332);
+  box(c, 660, 230, 60, 110, 'Egzoz', [fmt(S.T3s - C2K) + '°C', fmt(S.p3 / 1e5, 2), 'bar'], '#3a2620');
+  box(c, 420, 370, 140, 44, S.V.egrCool ? 'EGR soğutucu' : 'EGR hattı', ['%' + fmt(S.egr * 100, 1) + ' (hdf %' + fmt(S.egrCmd * 100, 1) + ')'], S.faults.egrStuck ? '#3a1a1a' : '#23262c');
+  // DOC/DPF
+  box(c, 790, 40, 160, S.V.dpf ? 92 : 60, S.V.dpf ? 'Oksidasyon kat. + DPF' : 'Oksidasyon katalizörü', S.V.dpf ? [fmt(S.Tdpf - C2K) + ' °C', 'ΔP ' + fmt((S.p4 - 101325) / 100) + ' mbar', 'is %' + fmt(S.soot * 100) + (S.regenActive ? ' · REJEN' : '')] : [fmt((S.Tdoc || S.T4) - C2K) + ' °C'], S.regenActive ? '#3a2a10' : '#23262c');
+  // duman
+  if (S.rpm > 200 && Math.random() < 0.6) {
+    const tail = S.V.dpf && !S.faults.dpf ? S.fsn * 0.04 : S.fsn;
+    const white = S.misfiring > 0 || (S.Tcool - C2K < 5 && S.runT < 60);
+    puffs.push({ x: 985, y: 135, vx: (Math.random() - .5) * 0.6, vy: 0.6 + S.mexh * 20, r: 4, a: clamp(tail / 3, 0.04, .8), w: white });
+  }
+  for (let i = puffs.length - 1; i >= 0; i--) {
+    const p = puffs[i]; p.x += p.vx; p.y += p.vy; p.r += 0.5; p.a *= 0.965;
+    if (p.a < 0.01 || p.y > 440) { puffs.splice(i, 1); continue; }
+    c.fillStyle = p.w ? `rgba(230,230,235,${p.a * 2})` : `rgba(25,25,25,${p.a})`; c.beginPath(); c.arc(p.x, p.y, p.r, 0, 7); c.fill();
+  }
+  c.fillStyle = '#9ba0a8'; c.font = F('600 11.5px Archivo'); c.textAlign = 'right'; c.fillText('Akış çizgileri hız: kütlesel debi · renk: gaz sıcaklığı', 990, 432);
+}
+
+/* ============ Arıza & teşhis ============ */
+const FAULTS = [
+  ['inj3', 'Enjektör 3 tıkalı / düşük debi', 'Silindir 3 eksik yakıt alır: rölantide sarsıntı, denge düzeltmesi sınıra dayanır.'],
+  ['leak2', 'Silindir 2 kompresyon kaybı', 'Segman/supap kaçağı: düşük devirde zayıf silindir, soğuk marş zorluğu.'],
+  ['boostLeak', 'Turbo/intercooler hortumu kaçak', 'Şarj basıncı hedefe ulaşmaz: P0299, ECU acil moda geçer.'],
+  ['egrStuck', 'EGR valfi açık kalmış', 'Yük altında fazla egzoz gazı: kara duman, güç kaybı, P0402.'],
+  ['railWeak', 'YB pompası / regülatör zayıf', 'Ray basıncı yükte düşer: P0087, acil mod. Soğukta marş zorlaşır.'],
+  ['glow', 'Kızdırma bujileri arızalı', 'Soğuk havada (≈ −10 °C altı) motor çalışmaz, P0380.'],
+  ['thermo', 'Termostat açık kalmış', 'Motor çalışma sıcaklığına ulaşamaz, P0128. Isıl zaman hızını artırın.'],
+  ['dpf', 'DPF tıkalı', 'Yüksek egzoz karşı basıncı, P2463. Zorlamalı rejenerasyon gerekir.'],
+];
+$('#faults').innerHTML = FAULTS.map(([k, t, d]) => `<label class="fault"><input type="checkbox" data-f="${k}"><div><b>${t}</b><span>${d}</span></div></label>`).join('');
+$$('#faults input').forEach(i => i.onchange = () => { S.faults[i.dataset.f] = i.checked; if (i.dataset.f === 'dpf' && !i.checked) S.soot = Math.min(S.soot, 0.6); });
+let dtcSig = '';
+function updDtc() {
+  const list = Object.values(S.dtc);
+  const sig = JSON.stringify(list.map(d => [d.code, d.active, d.count]));
+  if (sig === dtcSig) return; dtcSig = sig;
+  $('#dtcBox').innerHTML = list.length ? `<table><tr><th>Kod</th><th>Açıklama</th><th>Donmuş veri</th></tr>${list.map(d => `<tr><td class="code">${d.code}</td><td>${d.desc}<br><span class="tag ${d.active ? 'a' : 's'}">${d.active ? 'AKTİF' : 'hafızada'}</span> ${d.mil ? '<span class="tag s">MIL</span>' : ''}</td><td style="font-family:var(--mono);font-size:12px">${d.ff.rpm} d/dk<br>${d.ff.Tcool} °C · ${d.ff.v} km/s<br>şarj ${d.ff.boost} bar · ray ${d.ff.rail}</td></tr>`).join('')}</table>`
+    : '<p class="note" style="margin:0">Kayıtlı hata kodu yok.</p>';
+}
+$('#bClr').onclick = () => { S.clearDtc(); dtcSig = ''; toast('Hata kodları silindi'); };
+$('#bRegen').onclick = () => {
+  if (!S.V.dpf) return toast('Bu versiyonda DPF yok');
+  if (!S.running) return toast('Motor çalışır olmalı');
+  if (S.Tcool - C2K < 60) return toast('Soğutma suyu ≥ 60 °C olmalı');
+  if (S.in.gear !== 0) return toast('Vitesi boşa alın');
+  S.in.regen = true; S.faults.dpf = false; $('[data-f=dpf]').checked = false;
+  toast('Rejenerasyon başladı: ECU devri 2300 d/dk\'ya sabitler'); $('#iTs').value = 2; tsUpd();
+};
+/* kompresyon testi */
+let comp = null;
+$('#bComp').onclick = () => {
+  if (comp) return;
+  if (S.in.key < 1) return toast('Önce kontağı açın');
+  if (S.running) return toast('Motoru durdurun');
+  comp = { t: 0, max: [0, 0, 0, 0] }; S.in.noFuel = true; S.in.starter = true; $('#compNote').textContent = 'Test sürüyor… enjeksiyon kesik, marş çevriliyor.';
+};
+function compStep(dt) {
+  if (!comp) return;
+  comp.t += dt;
+  for (let k = 0; k < 4; k++) if (S.cyl[k].pmax) comp.max[k] = Math.max(comp.max[k], S.cyl[k].pmax / 1e5);
+  if (comp.t > 4) {
+    S.in.noFuel = false; S.in.starter = false;
+    const mx = Math.max(...comp.max), mn = Math.min(...comp.max);
+    $('#compBars').innerHTML = comp.max.map((v, k) => `<div class="bar"><span>Silindir ${k + 1}</span><div class="t"><i style="height:${v / 40 * 100}%;bottom:0;background:${v < mx * 0.85 ? '#ff4a4a' : '#35d07f'}"></i></div><b>${fmt(v, 1)} bar</b></div>`).join('');
+    $('#compNote').textContent = `Marş devri ≈ ${fmt(comp.rpm || S.rpm)} d/dk. En yüksek/en düşük farkı %${fmt((mx - mn) / mx * 100)}. Silindirler arası fark ~%10–15'i aşıyorsa segman, supap ya da conta kontrol edilmelidir. (Ölçüm marş devrine ve sıcaklığa bağlıdır.)`;
+    comp = null;
+  } else comp.rpm = S.rpm;
+}
+$('#balBars').innerHTML = [0, 1, 2, 3].map(k => `<div class="bar"><span>Enjektör ${k + 1}</span><div class="t"><div class="z"></div><i id="bb${k}"></i></div><b id="bv${k}">0,0</b> <span>mg</span></div>`).join('');
+function updBal() {
+  for (let k = 0; k < 4; k++) {
+    const v = S.bal[k], h = Math.abs(v) / 3 * 50, e = $('#bb' + k);
+    e.style.height = h + '%'; e.style.top = v >= 0 ? (50 - h) + '%' : '50%'; const bMax = Math.max(...S.bal); e.style.background = (v > 2.5 || (v < -2.6 && bMax < 1.5)) ? '#ff4a4a' : '#4ea3ff';
+    $('#bv' + k).textContent = (v >= 0 ? '+' : '') + fmt(v, 2);
+  }
+}
+
+/* ============ Teknik veri ============ */
+function buildSpec() {
+  const V = S.V, Vh = S.VEH;
+  const rows = [
+    ['Motor ailesi', 'Renault K9K · 1.5 dCi (Renault-Nissan)'], ['Versiyon', V.label],
+    ['Dizilim', 'Sıralı 4 silindir · 8 supap SOHC · zaman kayışı'], ['Silindir hacmi', '1461 cm³'],
+    ['Çap × strok', '76,0 × 80,5 mm'], ['Biyel boyu', '133,75 mm'], ['Sıkıştırma oranı', String(V.cr).replace('.', ',') + ' : 1'],
+    ['Ateşleme sırası', '1 – 3 – 4 – 2'], ['Supap zamanlaması (model)', `EAA ${720 - S.VALVE.IVO}° ÜÖN önce · EAK ${S.VALVE.IVC - 540}° AÖN sonra · EgzAA ${180 - S.VALVE.EVO}° AÖN önce · EgzAK ${S.VALVE.EVC - 360}° ÜÖN sonra`],
+    ['Yakıt sistemi', 'Common-rail direkt enjeksiyon · maks. ≈' + V.rail + ' bar · pilot + ana (+ post) enjeksiyon'],
+    ['Aşırı doldurma', V.turbo + ' · hava-hava ara soğutucu'], ['EGR', V.egrCool ? 'Elektrikli EGR valfi + EGR soğutucu' : 'Elektrikli EGR valfi'],
+    ['Egzoz arıtma', V.dpf ? 'Oksidasyon katalizörü + partikül filtresi (DPF)' : 'Oksidasyon katalizörü'], ['Emisyon normu', V.norm],
+    ['Maks. güç', `${V.kw} kW (${Math.round(V.kw * 1.3596)} BG) @ 4000 d/dk`], ['Maks. tork', `${V.nm} Nm @ ${V.rpmT} d/dk`],
+    ['Rölanti (sıcak)', '≈ 800 d/dk'], ['Devir sınırı (ECU)', 'yumuşak 4600 · kesme ≈ 4850 d/dk'],
+    ['Termostat', 'açılma ≈ 89 °C · fan ≈ 99 °C'],
+    ['Şanzıman oranları (model)', '1: ' + Vh.gears[1] + ' · 2: ' + Vh.gears[2] + ' · 3: ' + Vh.gears[3] + ' · 4: ' + Vh.gears[4] + ' · 5: ' + Vh.gears[5] + ' · R: ' + (-Vh.gears[-1])], ['Son dişli', String(Vh.final)],
+    ['Lastik', '195/65 R15 · dinamik yarıçap ≈ ' + Vh.r * 1000 + ' mm'], ['Araç boş kütlesi (model)', Vh.mass + ' kg · Cd·A ≈ ' + fmt(Vh.cdA, 2) + ' m²'],
+    ['Debriyaj kapasitesi (model)', V.clutch + ' Nm'],
+  ];
+  $('#specT').innerHTML = rows.map(([a, b]) => `<tr><td>${a}</td><td>${b}</td></tr>`).join('');
+}
+
+/* ============ Ses (Web Audio sentezi) ============ */
+const SND = { on: false };
+function sndInit() {
+  const ac = new (window.AudioContext || window.webkitAudioContext)(); SND.ac = ac;
+  const master = ac.createGain(); master.gain.value = 0.0; master.connect(ac.destination); SND.master = master;
+  const comp = ac.createDynamicsCompressor(); comp.connect(master);
+  const noiseBuf = ac.createBuffer(1, ac.sampleRate * 2, ac.sampleRate); const d = noiseBuf.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
+  const noise = () => { const n = ac.createBufferSource(); n.buffer = noiseBuf; n.loop = true; n.start(); return n; };
+  // ateşleme gövdesi
+  const o1 = ac.createOscillator(); o1.type = 'sawtooth'; const lp1 = ac.createBiquadFilter(); lp1.type = 'lowpass'; lp1.Q.value = 4; const g1 = ac.createGain(); g1.gain.value = 0;
+  o1.connect(lp1).connect(g1).connect(comp); o1.start();
+  // yarım mertebe (dengesizlik)
+  const o2 = ac.createOscillator(); o2.type = 'square'; const lp2 = ac.createBiquadFilter(); lp2.type = 'lowpass'; lp2.frequency.value = 180; const g2 = ac.createGain(); g2.gain.value = 0;
+  o2.connect(lp2).connect(g2).connect(comp); o2.start();
+  // dizel tıkırtısı: bant geçiren gürültü, ateşleme frekansında modüle
+  const n1 = noise(); const bp = ac.createBiquadFilter(); bp.type = 'bandpass'; bp.frequency.value = 2600; bp.Q.value = 1.1; const gC = ac.createGain(); gC.gain.value = 0;
+  const lfo = ac.createOscillator(); lfo.type = 'square'; const lfoG = ac.createGain(); lfoG.gain.value = 0; lfo.connect(lfoG).connect(gC.gain); lfo.start();
+  n1.connect(bp).connect(gC).connect(comp);
+  // emme/egzoz gürültüsü
+  const n2 = noise(); const lp3 = ac.createBiquadFilter(); lp3.type = 'lowpass'; lp3.frequency.value = 500; const gN = ac.createGain(); gN.gain.value = 0; n2.connect(lp3).connect(gN).connect(comp);
+  // turbo ıslığı
+  const o3 = ac.createOscillator(); o3.type = 'sine'; const g3 = ac.createGain(); g3.gain.value = 0; o3.connect(g3).connect(comp); o3.start();
+  // kaçak tıslaması
+  const n3 = noise(); const hp = ac.createBiquadFilter(); hp.type = 'highpass'; hp.frequency.value = 3500; const gH = ac.createGain(); gH.gain.value = 0; n3.connect(hp).connect(gH).connect(comp);
+  // marş motoru
+  const o4 = ac.createOscillator(); o4.type = 'sawtooth'; o4.frequency.value = 95; const lp4 = ac.createBiquadFilter(); lp4.type = 'lowpass'; lp4.frequency.value = 900; const g4 = ac.createGain(); g4.gain.value = 0; o4.connect(lp4).connect(g4).connect(comp); o4.start();
+  Object.assign(SND, { o1, lp1, g1, o2, g2, gC, lfo, lfoG, bp, gN, lp3, o3, g3, gH, g4, o4 });
+}
+function sndUpd() {
+  if (!SND.ac) return;
+  const t = SND.ac.currentTime, set = (p, v, tc = 0.04) => p.setTargetAtTime(v, t, tc);
+  set(SND.master.gain, SND.on ? 0.55 : 0, 0.08);
+  const r = S.rpm, ff = Math.max(4, r / 30), load = clamp(S.Qcmd / Math.max(1, S.Qfull(r)), 0, 1), fire = S.running || (S.rpm > 150 && S.Qcmd > 0);
+  const dp = S.comb ? S.comb.dpmax : 0;
+  set(SND.o1.frequency, ff); set(SND.lp1.frequency, 120 + r * 0.12 + load * 500);
+  set(SND.g1.gain, r > 30 ? (fire ? 0.28 + 0.35 * load : 0.12) * clamp(r / 600, 0, 1) : 0);
+  set(SND.o2.frequency, ff / 2); set(SND.g2.gain, fire ? clamp(S.ripple / 120, 0, 0.35) + (S.misfiring ? 0.2 : 0) : 0);
+  set(SND.lfo.frequency, ff); const clat = fire ? clamp((dp - 0.8) / 7, 0.03, 0.6) * (S.Tcool - C2K < 50 ? 1.4 : 1) : 0;
+  set(SND.gC.gain, clat * 0.5); set(SND.lfoG.gain, clat * 0.5); set(SND.bp.frequency, 2200 + r * 0.25);
+  set(SND.gN.gain, r > 30 ? 0.05 + 0.12 * clamp(r / 4000, 0, 1) * (0.4 + load) : 0); set(SND.lp3.frequency, 300 + r * 0.25);
+  set(SND.o3.frequency, 900 + S.Nt * 28); set(SND.g3.gain, clamp((S.Nt - 40) / 160, 0, 1) * 0.035);
+  set(SND.gH.gain, S.faults.boostLeak ? clamp(S.boost / 0.5, 0, 1) * 0.12 : 0);
+  const cr = S.in.starter && S.in.key && !S.running;
+  set(SND.g4.gain, cr ? 0.12 : 0, 0.02); set(SND.o4.frequency, 70 + r * 0.25);
+}
+$('#snd').onclick = () => {
+  if (!SND.ac) sndInit(); if (SND.ac.state === 'suspended') SND.ac.resume();
+  SND.on = !SND.on; $('#snd').classList.toggle('on', SND.on); $('#snd').setAttribute('aria-pressed', SND.on);
+  $('#sndW').style.display = SND.on ? '' : 'none';
+};
+$('#sndW').style.display = 'none';
+
+/* ============ Kontroller ============ */
+function toast(m) { const t = $('#toast'); t.textContent = m; t.classList.add('on'); clearTimeout(toast.h); toast.h = setTimeout(() => t.classList.remove('on'), 2200); }
+const kKey = $('#kKey'), kSt = $('#kStart');
+function keyUI() {
+  kKey.className = 'kbtn' + (S.in.key ? (S.running ? ' run' : ' on') : '');
+  kKey.querySelector('small').textContent = S.in.key ? (S.running ? 'ÇALIŞIYOR' : 'AÇIK') : 'KAPALI';
+  kSt.classList.toggle('press', !!S.in.starter && !comp);
+}
+function toggleKey() { S.in.key = S.in.key ? 0 : 1; if (!S.in.key) { S.in.starter = false; S.in.regen = false; } keyUI(); }
+kKey.onclick = toggleKey;
+function starter(on) {
+  if (comp) return;
+  if (on && !S.in.key) { toast('Önce kontağı açın'); return; }
+  if (on && S.running) { toast('Motor zaten çalışıyor'); return; }
+  if (on && S.preheat > 0 && S.Tcool - C2K < 60) toast('Kızdırma lambası sönmeden marşa basıldı');
+  S.in.starter = on; keyUI();
+}
+kSt.addEventListener('pointerdown', e => { e.preventDefault(); kSt.setPointerCapture(e.pointerId); starter(true); });
+['pointerup', 'pointercancel', 'lostpointercapture'].forEach(ev => kSt.addEventListener(ev, () => starter(false)));
+function setGear(g) {
+  if (g === S.in.gear) return;
+  if (!S.in.autoClutch && S.in.clutch < 0.75 && S.rpm > 100) { toast('Vites için debriyaja basın'); return; }
+  if (g === -1 && S.v > 1) { toast('Araç dururken geri vitese takın'); return; }
+  S.in.gear = g; $$('#gears button').forEach(b => b.classList.toggle('on', +b.dataset.g === g && b.textContent !== ''));
+}
+$$('#gears button').forEach(b => b.onclick = () => b.textContent && setGear(+b.dataset.g));
+// pedallar (çoklu dokunma)
+const PED = { pGas: 'pedal', pBr: 'brake', pCl: 'clutch' }, pedalHeld = {}, kbPed = { pedal: 0, brake: 0, clutch: 0 };
+for (const id in PED) {
+  const el = document.getElementById(id), key = PED[id];
+  const upd = e => { const r = el.getBoundingClientRect(); pedalHeld[key] = clamp((r.bottom - e.clientY) / r.height * 1.15, 0.03, 1); };
+  el.addEventListener('pointerdown', e => { e.preventDefault(); el.setPointerCapture(e.pointerId); upd(e); });
+  el.addEventListener('pointermove', e => { if (el.hasPointerCapture(e.pointerId)) upd(e); });
+  ['pointerup', 'pointercancel', 'lostpointercapture'].forEach(ev => el.addEventListener(ev, () => { pedalHeld[key] = 0; }));
+}
+const keys = {};
+addEventListener('keydown', e => {
+  if (e.target.tagName === 'INPUT' || e.target.tagName === 'SELECT') return;
+  const k = e.key.toLowerCase();
+  if (keys[k]) { if ([' ', 'arrowup', 'arrowdown'].includes(k)) e.preventDefault(); return; }
+  keys[k] = true;
+  if (k === 'k') toggleKey();
+  else if (k === ' ') { e.preventDefault(); starter(true); }
+  else if ('12345'.includes(k)) setGear(+k);
+  else if (k === 'n' || k === '0') setGear(0);
+  else if (k === 'r') setGear(-1);
+  if (['arrowup', 'arrowdown'].includes(k)) e.preventDefault();
+});
+addEventListener('keyup', e => { const k = e.key.toLowerCase(); keys[k] = false; if (k === ' ') starter(false); });
+addEventListener('blur', () => { for (const k in keys) keys[k] = false; starter(false); });
+function pedals(dt) {
+  const rate = dt * 3.2;
+  kbPed.pedal = keys['arrowup'] || keys['w'] ? Math.min(1, kbPed.pedal + rate) : Math.max(0, kbPed.pedal - rate * 2);
+  kbPed.brake = keys['arrowdown'] || keys['s'] ? Math.min(1, kbPed.brake + rate) : Math.max(0, kbPed.brake - rate * 3);
+  kbPed.clutch = keys['c'] ? Math.min(1, kbPed.clutch + rate * 2) : Math.max(0, kbPed.clutch - rate * 0.8);
+  for (const id in PED) {
+    const key = PED[id]; const v = Math.max(pedalHeld[key] || 0, kbPed[key]); S.in[key] = v;
+    const el = document.getElementById(id); el.querySelector('i').style.height = (v * 100) + '%'; el.querySelector('em').textContent = Math.round(v * 100) + '%';
+  }
+}
+// ayarlar
+const TS = [1, 5, 20, 60];
+function tsUpd() { S.in.timeScale = TS[+$('#iTs').value]; $('#vTs').textContent = '×' + S.in.timeScale; }
+$('#iTs').oninput = tsUpd;
+$('#iTamb').oninput = e => { S.in.Tamb = +e.target.value; $('#vTamb').textContent = e.target.value + ' °C'; };
+$('#iLoad').oninput = e => { S.in.payload = +e.target.value; $('#vLoad').textContent = e.target.value + ' kg'; };
+$('#iGrade').oninput = e => { S.in.grade = +e.target.value; $('#vGrade').textContent = e.target.value + ' %'; };
+$('#iAuto').onchange = e => { S.in.autoClutch = e.target.checked; toast(e.target.checked ? 'Otomatik debriyaj açık' : 'Manuel debriyaj: vites için debriyaj pedalına basın'); };
+$('#iAc').onchange = e => { S.in.ac = e.target.checked; };
+function resetEngine(warm) { const g = S.in.gear; S.in.key = 0; S.in.starter = false; S.in.regen = false; S.reset(warm); S.in.gear = 0; setGear(0); dtcSig = ''; trail.length = 0; keyUI(); toast(warm ? 'Sıcak motor (≈88 °C)' : 'Soğuk motor: ortam sıcaklığında'); }
+$('#bWarm').onclick = () => resetEngine(true); $('#bCold').onclick = () => resetEngine(false);
+$('#variant').onchange = e => { S.setVariant(+e.target.value); resetEngine(true); buildSpec(); };
+$$('#slow button').forEach(b => b.onclick = () => { slow = +b.dataset.v; $$('#slow button').forEach(x => x.classList.toggle('on', x === b)); });
+$$('#cylSel button').forEach(b => b.onclick = () => { cylSel = +b.dataset.c; $$('#cylSel button').forEach(x => x.classList.toggle('on', x === b)); });
+$$('#pvMode button').forEach(b => b.onclick = () => { pvLog = b.dataset.m === 'log'; $$('#pvMode button').forEach(x => x.classList.toggle('on', x === b)); });
+let tab = 'live';
+$$('#tabs button').forEach(b => b.onclick = () => { tab = b.dataset.t; $$('#tabs button').forEach(x => x.classList.toggle('on', x === b)); $$('.panel').forEach(p => p.classList.toggle('on', p.id === 'p-' + tab)); });
+
+/* ============ Ana döngü ============ */
+let last = performance.now(), acc = 0, uiT = 0, trT = 0, frame = 0;
+const STEP = 1 / 60;
+function loop(now) {
+  let dt = Math.min(0.1, (now - last) / 1000); last = now;
+  pedals(dt);
+  acc += dt; let n = 0;
+  while (acc >= STEP && n < 4) { S.step(STEP); compStep(STEP); acc -= STEP; n++; }
+  if (n === 4) acc = 0;
+  visTheta = mod(visTheta + S.w * dt * 180 / Math.PI * slow, 720);
+  turboAng += S.Nt * 1000 / 60 * 2 * Math.PI * dt * (slow < 1 ? slow * 0.02 : 0.004);
+  flowOff += dt * 60;
+  frame++;
+  drawEngine(); drawCluster();
+  if (tab === 'live') { trT += dt; if (trT > 0.1) { trT = 0; sampleTrend(); } drawTrend(); }
+  else { trT += dt; if (trT > 0.1) { trT = 0; sampleTrend(); } }
+  if (tab === 'comb') { drawP(); drawPV(); }
+  if (tab === 'perf') drawPerf();
+  if (tab === 'air') drawAir();
+  uiT += dt;
+  if (uiT > 0.15) {
+    uiT = 0; lamps(); keyUI();
+    if (tab === 'live') updLive();
+    if (tab === 'comb') updCombK();
+    if (tab === 'perf') updPerfK();
+    if (tab === 'diag') { updDtc(); updBal(); }
+    $('#bRegen').textContent = S.regenActive ? 'Rejenerasyon: is %' + fmt(S.soot * 100) : 'DPF zorlamalı rejenerasyon';
+  }
+  sndUpd();
+  requestAnimationFrame(loop);
+}
+buildSpec(); keyUI(); tsUpd();
+S.reset(true);
+requestAnimationFrame(loop);
+</script>
+</body>
+</html>
