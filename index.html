@@ -663,6 +663,7 @@ function rOzet(){main.dataset.v='ozet';
   <a href="#alacak" class="${alc?'hot':''}"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M14.5 9.5c-.5-1-1.5-1.5-2.5-1.5-1.7 0-2.8.9-2.8 2s1 1.7 2.8 2 2.8.9 2.8 2-1.1 2-2.8 2c-1.1 0-2.1-.5-2.6-1.5M12 6.5V8M12 16v1.5"/></svg><b>Alacaklar</b><small>${alc?tl(alc)+' alınacak':'Alacak yok'}</small></a>
   <a href="#gunluk"><svg viewBox="0 0 24 24"><rect x="4" y="5" width="16" height="16" rx="2"/><path d="M8 3v4M16 3v4M4 10h16M8 14h8M8 17h5"/></svg><b>Günlük Liste</b><small>Her gün yapılan işler ve kârları</small></a>
   <a href="motor-simulasyon.html" class="wide"><svg viewBox="0 0 24 24"><path d="M4 10h2l2-2h6l2 2h2v2h2v4h-2v2h-4l-2 2H8l-2-2H4z"/><path d="M10 11v3M8 12.5h4"/></svg><b>Motor Simülatörü</b><small>Kangoo 1.5 dCi (K9K) — çalıştır, sür, arıza teşhisi yap</small></a>
+  <a href="motor-hologram.html" class="wide"><svg viewBox="0 0 24 24"><path d="M12 3l8 4.5v9L12 21l-8-4.5v-9z"/><path d="M12 12l8-4.5M12 12v9M12 12L4 7.5"/></svg><b>3B Motor Hologramı</b><small>K9K parça parça — döndür, ayır, parçaya dokun, arızalarını gör</small></a>
  </div>
  <h2 class="sec">Bugün yapılan işlemler</h2>
  ${(()=>{const js=S.isler.filter(j=>j.tarih===today()).sort((x,y)=>y.id.localeCompare(x.id));return js.length?gunKutu(today(),js):'<p class="empty" style="padding:22px">Bugün henüz işlem yok.</p>'})()}`}
